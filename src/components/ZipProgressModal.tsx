@@ -55,33 +55,33 @@ export const ZipProgressModal: React.FC<ZipProgressModalProps> = ({
       >
         <div className="flex items-start justify-between gap-4">
           <div className="flex flex-col gap-1">
-            <span className="label-caps">Binding</span>
+            <span className="label-caps">Reliure</span>
             <h2
               id="binding-title"
               className="m-0 font-serif text-[26px] leading-[34px] font-medium tracking-[-0.01em]"
             >
               {isCompleted ? (
                 <>
-                  Your <em>archive</em> is ready
+                  Votre <em>archive</em> est prête
                 </>
               ) : isPackaging ? (
                 <>
-                  Binding the <em>archive</em>
+                  Reliure de l’<em>archive</em>
                 </>
               ) : (
                 <>
-                  Developing <em>{total} {total === 1 ? 'print' : 'prints'}</em>
+                  Développement de <em>{total} {total === 1 ? 'tirage' : 'tirages'}</em>
                 </>
               )}
             </h2>
           </div>
           <span className="font-serif text-4xl leading-[44px] tracking-[-0.015em] text-sage">
-            {progress}%
+            {progress} %
           </span>
         </div>
 
         <ol
-          aria-label="Contact strip"
+          aria-label="Bande contact"
           className="well m-0 list-none rounded-lg p-3 grid grid-cols-[repeat(auto-fill,minmax(64px,1fr))] gap-2.5"
         >
           {shown.map((img, i) => {
@@ -89,7 +89,7 @@ export const ZipProgressModal: React.FC<ZipProgressModalProps> = ({
             return (
               <li
                 key={img.id}
-                aria-label={`${img.name}: ${state === 'done' ? 'developed' : state}`}
+                aria-label={`${img.name} : ${state === 'done' ? 'développé' : state === 'developing' ? 'en cours' : 'en attente'}`}
                 className="flex flex-col items-center gap-1.5"
               >
                 <div
@@ -122,14 +122,14 @@ export const ZipProgressModal: React.FC<ZipProgressModalProps> = ({
             );
           })}
           {hidden > 0 && (
-            <li className="flex items-center justify-center archival text-center">+{hidden} more</li>
+            <li className="flex items-center justify-center archival text-center">+{hidden} de plus</li>
           )}
         </ol>
 
         <div className="flex flex-col gap-2">
           <div
             role="progressbar"
-            aria-label="Binding progress"
+            aria-label="Progression de la reliure"
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={progress}
@@ -154,17 +154,17 @@ export const ZipProgressModal: React.FC<ZipProgressModalProps> = ({
           </div>
           <div className="flex justify-between gap-3 text-xs leading-4 font-semibold tracking-[0.03em]">
             <span className="text-sage">
-              {Math.min(developed, total)} of {total} developed
+              {Math.min(developed, total)} sur {total} développés
             </span>
-            <span className="truncate text-ink-muted">{statusText || 'Working…'}</span>
+            <span className="truncate text-ink-muted">{statusText || 'En cours…'}</span>
           </div>
         </div>
 
         <div className="flex items-center gap-2 border-t border-hairline pt-4 text-xs leading-4 font-semibold text-sage">
           <Lock className="size-3.5" aria-hidden="true" />
           {isCompleted
-            ? 'Saved to your downloads — developed entirely in your browser'
-            : 'Developed in your browser — nothing is uploaded'}
+            ? 'Enregistrée dans vos téléchargements — tout s’est fait dans votre navigateur'
+            : 'Développé dans votre navigateur — rien n’est envoyé'}
         </div>
       </section>
     </div>

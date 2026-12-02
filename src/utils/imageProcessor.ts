@@ -3,12 +3,14 @@ import { getAspectRatioById } from '../constants/aspectRatios';
 import { CropBox, ImageItem, OutputFormat, ReframeSettings } from '../types';
 
 export function formatBytes(bytes: number, decimals = 1): string {
-  if (bytes === 0) return '0 B';
+  // French units and typography: decimal comma, non-breaking space before the unit.
+  if (bytes === 0) return '0\u00a0o';
   const k = 1024;
   const dm = decimals < 0 ? 0 : decimals;
-  const sizes = ['B', 'KB', 'MB', 'GB'];
+  const sizes = ['o', 'Ko', 'Mo', 'Go'];
   const i = Math.floor(Math.log(bytes) / Math.log(k));
-  return `${parseFloat((bytes / Math.pow(k, i)).toFixed(dm))} ${sizes[i]}`;
+  const value = parseFloat((bytes / Math.pow(k, i)).toFixed(dm));
+  return `${value.toLocaleString('fr-FR')}\u00a0${sizes[i]}`;
 }
 
 // Sources that may carry transparency or are lossless graphics: keep them lossless.
@@ -386,7 +388,7 @@ export async function processImageItem(
   const ctx = canvas.getContext('2d');
 
   if (!ctx) {
-    throw new Error('Could not obtain 2D canvas context');
+    throw new Error('Impossible d’obtenir un contexte de dessin 2D');
   }
 
   ctx.imageSmoothingEnabled = true;
@@ -416,7 +418,7 @@ export async function processImageItem(
     canvas.toBlob(
       (blob) => {
         if (!blob) {
-          reject(new Error('Failed to create image Blob from canvas'));
+          reject(new Error('Impossible de créer l’image à partir du canevas'));
           return;
         }
         resolve({
@@ -448,7 +450,7 @@ export async function downloadAllAsZip(
   for (let i = 0; i < total; i++) {
     const item = items[i];
     if (onProgress) {
-      onProgress(Math.round(((i + 0.1) / total) * 80), `Processing: ${item.name}`);
+      onProgress(Math.round(((i + 0.1) / total) * 80), `Développement : ${item.name}`);
     }
 
     let blob = item.processedBlob;
@@ -467,7 +469,7 @@ export async function downloadAllAsZip(
     rendered.push({ name: filename, blob });
 
     if (onProgress) {
-      onProgress(Math.round(((i + 1) / total) * 80), `Prepared: ${filename}`);
+      onProgress(Math.round(((i + 1) / total) * 80), `Prêt : ${filename}`);
     }
   }
 
@@ -475,7 +477,7 @@ export async function downloadAllAsZip(
   rendered.forEach((r, i) => zip.file(uniqueNames[i], r.blob));
 
   if (onProgress) {
-    onProgress(85, 'Compressing archive...');
+    onProgress(85, 'Compression de l’archive…');
   }
 
   const zipBlob = await zip.generateAsync(
@@ -487,13 +489,13 @@ export async function downloadAllAsZip(
     (metadata) => {
       if (onProgress) {
         const pct = 85 + Math.round((metadata.percent / 100) * 14);
-        onProgress(pct, `Packaging archive: ${Math.round(metadata.percent)}%`);
+        onProgress(pct, `Reliure de l’archive : ${Math.round(metadata.percent)}\u00a0%`);
       }
     }
   );
 
   if (onProgress) {
-    onProgress(100, 'Ready to download!');
+    onProgress(100, 'Prêt à télécharger !');
   }
 
   // Trigger browser download
@@ -501,7 +503,7 @@ export async function downloadAllAsZip(
   const downloadUrl = URL.createObjectURL(zipBlob);
   const anchor = document.createElement('a');
   anchor.href = downloadUrl;
-  anchor.download = `batch_resized_images_${dateStr}.zip`;
+  anchor.download = `images_recadrees_${dateStr}.zip`;
   document.body.appendChild(anchor);
   anchor.click();
   document.body.removeChild(anchor);

@@ -104,10 +104,10 @@ export const DropZone: React.FC<DropZoneProps> = ({
           </span>
           <div className="flex flex-col">
             <span className="text-[15px] leading-[22px] font-semibold">
-              {isDragOver ? 'Let go to lay them down' : 'Lay more prints on the table'}
+              {isDragOver ? 'Lâchez pour les poser' : 'Posez d’autres tirages sur la table'}
             </span>
             <span className="text-[13px] leading-[19px] text-ink-muted">
-              Drop JPEG, PNG or WebP files here, or browse
+              Déposez des fichiers JPEG, PNG ou WebP ici, ou parcourez
             </span>
           </div>
         </div>
@@ -119,7 +119,7 @@ export const DropZone: React.FC<DropZoneProps> = ({
           }}
           className="btn-quiet min-h-10 bg-desk text-[13px]"
         >
-          Browse files
+          Parcourir
         </button>
       </div>
     );
@@ -153,9 +153,9 @@ export const DropZone: React.FC<DropZoneProps> = ({
 
       <div className="flex flex-col gap-1.5">
         <h2 className="m-0 font-serif text-[26px] leading-[34px] font-medium tracking-[-0.01em]">
-          {isDragOver ? 'Let go to lay them down' : 'Lay your prints on the table'}
+          {isDragOver ? 'Lâchez pour les poser' : 'Posez vos tirages sur la table'}
         </h2>
-        <p className="m-0 text-ink-muted">Drag images here — JPEG, PNG, WebP, AVIF or GIF.</p>
+        <p className="m-0 text-ink-muted">Glissez vos images ici — JPEG, PNG, WebP, AVIF ou GIF.</p>
       </div>
 
       <div className="flex flex-wrap justify-center gap-2.5">
@@ -169,7 +169,7 @@ export const DropZone: React.FC<DropZoneProps> = ({
           className="btn-stamp min-h-12 px-6 text-[15px]"
         >
           <Upload className="size-[17px]" strokeWidth={1.75} aria-hidden="true" />
-          Choose images
+          Choisir des images
         </button>
         <button
           id="load-sample-images-button"
@@ -187,7 +187,7 @@ export const DropZone: React.FC<DropZoneProps> = ({
               className="size-4 rounded-full border-2 border-ink-muted border-t-transparent animate-spin"
             />
           )}
-          {isLoadingSamples ? 'Developing demo prints…' : 'Load demo prints'}
+          {isLoadingSamples ? 'Développement des exemples…' : 'Charger des exemples'}
         </button>
       </div>
     </div>

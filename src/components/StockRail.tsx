@@ -48,12 +48,12 @@ export const StockRail: React.FC<StockRailProps> = ({ aspectRatioId, onRatioChan
       className="sheet flex-[1_1_240px] min-w-0 p-5 flex flex-col gap-4"
     >
       <div className="flex flex-col gap-1">
-        <span className="label-caps">Stock</span>
+        <span className="label-caps">Format</span>
         <h2 id="stock-heading" className="m-0 font-serif text-xl leading-7 font-medium">
-          Aspect ratio
+          Proportions
         </h2>
         <p className="m-0 text-[13px] leading-[19px] text-ink-muted">
-          Choosing one re-frames every print on the table. Each keeps its own framing.
+          Votre choix recadre tous les tirages de la table. Chacun garde son propre cadrage.
         </p>
       </div>
 
@@ -82,16 +82,16 @@ export const StockRail: React.FC<StockRailProps> = ({ aspectRatioId, onRatioChan
 
       <div className="border-t border-fiber pt-4 flex flex-col gap-2.5">
         <div className="flex items-center justify-between">
-          <span className="label-caps">Custom stock</span>
+          <span className="label-caps">Format personnalisé</span>
           {parsedCustom && (
             <span className="chip chip-on min-h-6 px-2.5 text-[11px]">
-              {parsedCustom.width}:{parsedCustom.height} in use
+              {parsedCustom.width}:{parsedCustom.height} actif
             </span>
           )}
         </div>
         <div className="flex items-end gap-2">
           <label className="flex-1 min-w-0 flex flex-col gap-1 label-field">
-            Width
+            Largeur
             <input
               id="batch-custom-width-input"
               type="number"
@@ -106,7 +106,7 @@ export const StockRail: React.FC<StockRailProps> = ({ aspectRatioId, onRatioChan
             :
           </span>
           <label className="flex-1 min-w-0 flex flex-col gap-1 label-field">
-            Height
+            Hauteur
             <input
               id="batch-custom-height-input"
               type="number"
@@ -120,7 +120,7 @@ export const StockRail: React.FC<StockRailProps> = ({ aspectRatioId, onRatioChan
           <button
             type="button"
             onClick={swap}
-            aria-label="Swap width and height"
+            aria-label="Inverser largeur et hauteur"
             className="btn-quiet size-10 min-h-0 px-0 shrink-0"
           >
             <ArrowLeftRight className="size-4" aria-hidden="true" />
@@ -132,9 +132,9 @@ export const StockRail: React.FC<StockRailProps> = ({ aspectRatioId, onRatioChan
           onClick={() => applyCustom(customW, customH)}
           className="btn-quiet"
         >
-          Apply {customW || '?'} : {customH || '?'} to all
+          Appliquer {customW || '?'} : {customH || '?'} à tous
         </button>
-        <div className="flex flex-wrap gap-1.5" aria-label="Custom presets">
+        <div className="flex flex-wrap gap-1.5" aria-label="Préréglages personnalisés">
           {CUSTOM_PRESETS.map((p) => (
             <button
               key={p.label}

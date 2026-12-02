@@ -1,6 +1,6 @@
 {
-  "name": "Batch Image Resizer",
-  "description": "Batch resize, reframe, and convert images with common aspect ratios, full resolution preservation, and ZIP archive download.",
+  "name": "In-Frame",
+  "description": "Recadrez, redimensionnez et convertissez vos images par lots, aux formats courants, en pleine résolution, avec téléchargement en archive ZIP.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

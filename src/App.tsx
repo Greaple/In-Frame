@@ -22,27 +22,27 @@ import {
 const FEATURES = [
   {
     icon: Layers,
-    title: 'Common',
-    emphasis: 'stock',
-    rest: 'ratios',
-    body: 'Square, portrait, story, widescreen or classic 35 mm — set once for the batch, then adjust any print on its own.',
-    note: '10 stocks · or any W : H',
+    title: 'Formats',
+    emphasis: 'courants',
+    rest: '',
+    body: 'Carré, portrait, story, panoramique ou argentique 24 × 36 — choisi une fois pour le lot, puis ajusté tirage par tirage.',
+    note: '10 formats · ou n’importe quel L : H',
   },
   {
     icon: Aperture,
-    title: 'Native',
-    emphasis: 'resolution',
+    title: 'Résolution',
+    emphasis: 'native',
     rest: '',
-    body: 'Each crop is cut from the original pixels with high-quality smoothing. Nothing is shrunk unless you ask for a smaller size.',
-    note: 'Full source pixels · what you frame is what you get',
+    body: 'Chaque recadrage est découpé dans les pixels d’origine, avec un lissage de haute qualité. Rien n’est réduit sauf si vous le demandez.',
+    note: 'Pixels d’origine · ce que vous cadrez est ce que vous obtenez',
   },
   {
     icon: Archive,
-    title: 'Bound as',
-    emphasis: 'one ZIP',
+    title: 'Relié en',
+    emphasis: 'un seul ZIP',
     rest: '',
-    body: 'Convert to JPEG, PNG or WebP at the quality you choose, then take the whole batch home in a single archive.',
-    note: 'JPEG · PNG · WebP · one download',
+    body: 'Convertissez en JPEG, PNG ou WebP à la qualité de votre choix, puis emportez tout le lot dans une seule archive.',
+    note: 'JPEG · PNG · WebP · un seul téléchargement',
   },
 ];
 
@@ -226,7 +226,7 @@ export default function App() {
       // Add descriptive label watermark
       ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
       ctx.font = `bold ${Math.round(width * 0.03)}px sans-serif`;
-      ctx.fillText(`Sample: ${name} (${width}×${height})`, width * 0.05, height * 0.95);
+      ctx.fillText(`Exemple : ${name} (${width} × ${height})`, width * 0.05, height * 0.95);
 
       canvas.toBlob(
         (blob) => {
@@ -367,7 +367,7 @@ export default function App() {
     if (images.length === 0 || isProcessingZip) return;
     setIsProcessingZip(true);
     setZipProgress(5);
-    setZipStatusText('Initializing batch rendering...');
+    setZipStatusText('Préparation du lot…');
 
     try {
       await downloadAllAsZip(images, (progress, currentStatus) => {
@@ -379,7 +379,7 @@ export default function App() {
       }, 1200);
     } catch (err) {
       console.error('Failed to generate ZIP archive:', err);
-      alert('Failed to generate ZIP archive. Please check console for details.');
+      alert('Impossible de créer l’archive ZIP. Consultez la console pour plus de détails.');
       setIsProcessingZip(false);
     }
   };
@@ -398,8 +398,8 @@ export default function App() {
   };
 
   const originalsSize = formatBytes(images.reduce((sum, img) => sum + img.originalSize, 0));
-  const printCount = `${images.length} ${images.length === 1 ? 'print' : 'prints'}`;
-  const proofCount = `${images.length} ${images.length === 1 ? 'proof' : 'proofs'}`;
+  const printCount = `${images.length} ${images.length === 1 ? 'tirage' : 'tirages'}`;
+  const proofCount = `${images.length} ${images.length === 1 ? 'épreuve' : 'épreuves'}`;
 
   return (
     <div className="min-h-screen bg-desk text-ink flex flex-col">
@@ -430,21 +430,21 @@ export default function App() {
               </span>
               <span className="archival">
                 {images.length > 0
-                  ? `${printCount} on the table`
-                  : 'A small atelier for batch reframing'}
+                  ? `${printCount} sur la table`
+                  : 'Un petit atelier de recadrage par lots'}
               </span>
             </div>
           </div>
 
           {images.length > 0 ? (
-            <nav aria-label="Batch actions" className="flex flex-wrap items-center gap-2">
+            <nav aria-label="Actions du lot" className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={() => fileInputTriggerRef.current?.click()}
                 className="btn-quiet"
               >
                 <Plus className="size-4" aria-hidden="true" />
-                Add prints
+                Ajouter des tirages
               </button>
               <button
                 id="clear-all-images-button"
@@ -452,7 +452,7 @@ export default function App() {
                 onClick={handleClearAll}
                 className="btn-ghost"
               >
-                Clear table
+                Vider la table
               </button>
               <button
                 id="header-download-zip-btn"
@@ -462,13 +462,13 @@ export default function App() {
                 className="btn-stamp"
               >
                 <Archive className="size-4" aria-hidden="true" />
-                Bind {proofCount} as ZIP
+                Relier {proofCount} en ZIP
               </button>
             </nav>
           ) : (
             <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-sage-soft text-sage-ink text-xs leading-4 font-semibold">
               <Lock className="size-3.5" aria-hidden="true" />
-              Everything stays in your browser
+              Tout reste dans votre navigateur
             </span>
           )}
         </div>
@@ -478,20 +478,20 @@ export default function App() {
         <main className="flex-1 max-w-[1440px] w-full mx-auto px-5 md:px-8 xl:px-12 pt-10 md:pt-14 pb-16 flex flex-col gap-14">
           <section className="flex flex-wrap items-center gap-12">
             <div className="flex-[1_1_420px] min-w-0 flex flex-col gap-5">
-              <span className="label-caps text-sienna">Batch reframing · JPEG · PNG · WebP</span>
+              <span className="label-caps text-sienna">Recadrage par lots · JPEG · PNG · WebP</span>
               <h1 className="m-0 max-w-[560px] font-serif font-normal text-[34px] leading-[42px] tracking-[-0.015em] md:text-5xl md:leading-[56px] md:tracking-[-0.02em]">
-                Crop, reframe and convert <em className="text-stamp">a whole batch</em> — at full
-                resolution.
+                Recadrez et convertissez <em className="text-stamp">tout un lot</em> — en pleine
+                résolution.
               </h1>
               <p className="m-0 max-w-[520px] text-base leading-[26px] text-ink-muted">
-                Lay your photographs out like a contact sheet, choose a stock ratio once, then
-                nudge any print by hand. Every crop is cut from the original pixels and bound into
-                one ZIP.
+                Étalez vos photos comme sur une planche contact, choisissez un format une seule fois,
+                puis ajustez chaque tirage à la main. Chaque recadrage est découpé dans les pixels
+                d’origine et relié dans un seul ZIP.
               </p>
               <div className="archival flex flex-wrap gap-x-5 gap-y-2">
-                <span>1:1 · 4:5 · 9:16 · 16:9 · 3:2 · custom</span>
-                <span>Rotate &amp; mirror</span>
-                <span>Quality from 50 to 100</span>
+                <span>1:1 · 4:5 · 9:16 · 16:9 · 3:2 · personnalisé</span>
+                <span>Rotation et miroir</span>
+                <span>Qualité de 50 à 100</span>
               </div>
             </div>
             <div className="flex-[1_1_520px] min-w-0">
@@ -504,7 +504,7 @@ export default function App() {
           </section>
 
           <section
-            aria-label="What In-Frame does"
+            aria-label="Ce que fait In-Frame"
             className="grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-5"
           >
             {FEATURES.map(({ icon: Icon, title, emphasis, rest, body, note }) => (
@@ -537,10 +537,10 @@ export default function App() {
                 id="sheet-heading"
                 className="m-0 font-serif font-normal text-[28px] leading-9 tracking-[-0.01em] md:text-4xl md:leading-[44px] md:tracking-[-0.015em]"
               >
-                The contact sheet
+                La planche contact
               </h1>
               <span className="archival">
-                {printCount} · {originalsSize} of originals
+                {printCount} · {originalsSize} d’originaux
               </span>
             </div>
 

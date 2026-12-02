@@ -5,6 +5,7 @@ import {
   Matrix,
   calculateCropCoordinates,
   flipReframe,
+  formatBytes,
   getExportTransform,
   getMimeAndExtension,
   getOrientationMatrix,
@@ -268,5 +269,14 @@ describe('ZIP filenames and formats', () => {
   test('filename follows the type the browser actually encoded', () => {
     // Browsers that cannot encode WebP silently fall back to PNG.
     assert.equal(getOutputFilename('a.jpg', 'original', 'webp', 'image/jpeg', 'image/png'), 'a.png');
+  });
+});
+
+describe('French formatting', () => {
+  test('file sizes use French units, a decimal comma and a non-breaking space', () => {
+    assert.equal(formatBytes(0), '0 o');
+    assert.equal(formatBytes(512), '512 o');
+    assert.equal(formatBytes(8.4 * 1024 * 1024), '8,4 Mo');
+    assert.equal(formatBytes(2 * 1024), '2 Ko');
   });
 });

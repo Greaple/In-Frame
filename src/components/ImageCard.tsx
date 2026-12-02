@@ -60,7 +60,7 @@ export const ImageCard: React.FC<ImageCardProps> = ({
         <button
           type="button"
           onClick={() => onOpenReframeModal(item)}
-          aria-label={`Reframe ${item.name}`}
+          aria-label={`Recadrer ${item.name}`}
           className="group w-full h-[188px] rounded-sm well flex items-center justify-center"
         >
           <span
@@ -74,7 +74,7 @@ export const ImageCard: React.FC<ImageCardProps> = ({
             <span className="absolute inset-0 flex items-center justify-center bg-ink/0 opacity-0 transition group-hover:bg-ink/35 group-hover:opacity-100 group-focus-visible:bg-ink/35 group-focus-visible:opacity-100">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-desk px-3 py-1.5 text-xs font-semibold text-ink shadow-lifted">
                 <Crop className="size-3.5" aria-hidden="true" />
-                Reframe
+                Recadrer
               </span>
             </span>
           </span>
@@ -103,7 +103,7 @@ export const ImageCard: React.FC<ImageCardProps> = ({
       {/* Per-print stock and format */}
       <div className="flex gap-2 px-0.5">
         <label className="label-caps flex-1 min-w-0 flex flex-col gap-1">
-          Stock
+          Format
           <select
             value={item.aspectRatioId}
             onChange={(e) => {
@@ -116,24 +116,24 @@ export const ImageCard: React.FC<ImageCardProps> = ({
             className={selectClass}
           >
             {item.aspectRatioId.startsWith('custom:') && (
-              <option value={item.aspectRatioId}>{currentRatio.name} (custom)</option>
+              <option value={item.aspectRatioId}>{currentRatio.name} (perso)</option>
             )}
             {COMMON_ASPECT_RATIOS.map((r) => (
               <option key={r.id} value={r.id}>
                 {r.name} · {r.description.split('·')[0].trim()}
               </option>
             ))}
-            <option value="custom_dialog">Custom ratio…</option>
+            <option value="custom_dialog">Proportion personnalisée…</option>
           </select>
         </label>
         <label className="label-caps flex-1 min-w-0 flex flex-col gap-1">
-          Format
+          Sortie
           <select
             value={item.outputFormat}
             onChange={(e) => onUpdateFormat(item.id, e.target.value as OutputFormat)}
             className={selectClass}
           >
-            <option value="original">Original ({extension.toUpperCase()})</option>
+            <option value="original">Origine ({extension.toUpperCase()})</option>
             <option value="jpeg">JPEG</option>
             <option value="png">PNG</option>
             <option value="webp">WebP</option>
@@ -149,13 +149,13 @@ export const ImageCard: React.FC<ImageCardProps> = ({
           className="btn-quiet flex-1 min-h-10 text-[13px]"
         >
           <Crop className="size-[15px]" strokeWidth={1.75} aria-hidden="true" />
-          Reframe
+          Recadrer
         </button>
         <button
           type="button"
           onClick={() => onDownloadSingle(item)}
-          aria-label={`Download ${item.name}`}
-          title="Download this proof"
+          aria-label={`Télécharger ${item.name}`}
+          title="Télécharger cette épreuve"
           className="btn-icon"
         >
           <Download className="size-[17px]" strokeWidth={1.75} aria-hidden="true" />
@@ -163,8 +163,8 @@ export const ImageCard: React.FC<ImageCardProps> = ({
         <button
           type="button"
           onClick={() => onRemove(item.id)}
-          aria-label={`Remove ${item.name} from the table`}
-          title="Remove from the table"
+          aria-label={`Retirer ${item.name} de la table`}
+          title="Retirer de la table"
           className="btn-icon text-ink-muted hover:text-stamp"
         >
           <Trash2 className="size-[17px]" strokeWidth={1.75} aria-hidden="true" />
