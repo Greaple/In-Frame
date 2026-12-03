@@ -9,6 +9,7 @@ import {
   getMimeAndExtension,
   getOrientedSize,
 } from '../utils/imageProcessor';
+import { isExpanded } from '../utils/frame';
 import { CroppedImage } from './OrientedImage';
 
 interface ImageCardProps {
@@ -81,6 +82,7 @@ export const ImageCard: React.FC<ImageCardProps> = ({
         </button>
         <span className="pointer-events-none absolute top-3 left-3 rounded-full bg-ink px-2.5 text-[11px] leading-[18px] font-semibold tracking-[0.05em] text-desk">
           {currentRatio.name}
+          {isExpanded(cropBox) && <span className="text-[#e8c9a8]"> · Agrandi</span>}
         </span>
       </div>
 

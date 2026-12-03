@@ -18,7 +18,7 @@ import {
   getAspectRatioById,
   parseCustomRatio,
 } from '../constants/aspectRatios';
-import { CropBox, ImageItem, OutputFormat } from '../types';
+import { CropBox, FillSettings, ImageItem, OutputFormat } from '../types';
 import {
   calculateCropCoordinates,
   downloadSingleImage,
@@ -29,8 +29,18 @@ import {
   rotateReframeClockwise,
   updateCropBoxForRatio,
 } from '../utils/imageProcessor';
+import { useFillBackground } from '../utils/fillBackground';
+import {
+  clampFramePosition,
+  frameScale,
+  isExpanded,
+  maxBoxFor,
+  maxFrameScale,
+  MIN_FRAME_SCALE,
+  scaleFrame,
+} from '../utils/frame';
 import { isEditableTarget } from '../utils/keyboard';
-import { CroppedImage, OrientedImage } from './OrientedImage';
+import { CroppedImage, FillLayer, OrientedImage } from './OrientedImage';
 
 interface ReframeModalProps {
   item: ImageItem;
@@ -59,10 +69,15 @@ export const ReframeModal: React.FC<ReframeModalProps> = ({
     clientX: number;
     clientY: number;
     startBox: CropBox;
+    /** Normalized photo units per screen pixel when the drag began. */
+    unitX: number;
+    unitY: number;
   }>({
     clientX: 0,
     clientY: 0,
     startBox: { x: 0, y: 0, width: 1, height: 1 },
+    unitX: 0,
+    unitY: 0,
   });
 
   // The crop box lives in displayed (rotated) image space, so all frame maths uses this size.
@@ -74,7 +89,7 @@ export const ReframeModal: React.FC<ReframeModalProps> = ({
   const currentRatio = getAspectRatioById(item.aspectRatioId);
   const targetRatio = currentRatio.ratio ?? W / H;
 
-  // Active cropBox in normalized [0, 1] coordinates
+  // Active crop box, normalized to the photo (may extend past it when enlarged)
   const activeCropBox: CropBox = useMemo(() => {
     if (item.reframe.cropBox) {
       return item.reframe.cropBox;
@@ -83,6 +98,34 @@ export const ReframeModal: React.FC<ReframeModalProps> = ({
   }, [item.reframe.cropBox, W, H, currentRatio.ratio]);
 
   const cropCoords = useMemo(() => calculateCropCoordinates(item), [item]);
+
+  // The stage shows the photo and the frame together, so an enlarged frame stays in view.
+  const view = useMemo(() => {
+    const x0 = Math.min(0, activeCropBox.x);
+    const y0 = Math.min(0, activeCropBox.y);
+    const w = Math.max(1, activeCropBox.x + activeCropBox.width) - x0;
+    const h = Math.max(1, activeCropBox.y + activeCropBox.height) - y0;
+    return { x0, y0, w, h };
+  }, [activeCropBox]);
+  const toView = (b: CropBox) => ({
+    left: `${((b.x - view.x0) / view.w) * 100}%`,
+    top: `${((b.y - view.y0) / view.h) * 100}%`,
+    width: `${(b.width / view.w) * 100}%`,
+    height: `${(b.height / view.h) * 100}%`,
+  });
+  const frameRect = {
+    l: ((activeCropBox.x - view.x0) / view.w) * 100,
+    t: ((activeCropBox.y - view.y0) / view.h) * 100,
+    w: (activeCropBox.width / view.w) * 100,
+    h: (activeCropBox.height / view.h) * 100,
+  };
+
+  const expanded = isExpanded(activeCropBox);
+  const fillBg = useFillBackground(item);
+  const fill: FillSettings = item.reframe.fill ?? { mode: 'blur' };
+  const fillColor = fill.color ?? fillBg?.edgeColor ?? '#ffffff';
+  const setFill = (patch: Partial<FillSettings>) =>
+    onUpdateItem({ ...item, reframe: { ...item.reframe, fill: { ...fill, ...patch } } });
   const cropAspect = cropCoords.cropWidth / cropCoords.cropHeight;
   const exportsAsPng =
     getMimeAndExtension(item.outputFormat, item.originalFormat, item.name).mimeType === 'image/png';
@@ -235,39 +278,21 @@ export const ReframeModal: React.FC<ReframeModalProps> = ({
       newX = 1 - activeCropBox.width;
     }
 
-    updateCropBox({
-      ...activeCropBox,
-      x: Math.max(0, Math.min(1 - activeCropBox.width, newX)),
-      y: Math.max(0, Math.min(1 - activeCropBox.height, newY)),
-    });
+    updateCropBox(clampFramePosition({ ...activeCropBox, x: newX, y: newY }));
   };
 
-  // Scale frame size slider (from 20% to 100% of maximum possible fit)
-  const currentScale = useMemo(() => {
-    const maxBox = getDefaultCropBox(W, H, targetRatio);
-    const scaleRatio = activeCropBox.width / maxBox.width;
-    return Math.round(Math.max(20, Math.min(100, scaleRatio * 100)));
-  }, [activeCropBox.width, W, H, targetRatio]);
+  // Frame size: 100 % is the largest frame inside the photo; beyond it the frame is enlarged.
+  // The slider's last step is exactly "whole photo fits", which is rarely a round percentage.
+  const maxScale = maxFrameScale(W, H, targetRatio);
+  const maxScalePct = Math.ceil(maxScale * 100 - 1e-6);
+  const scaleNow = frameScale(activeCropBox, W, H, targetRatio);
+  const currentScale =
+    scaleNow >= maxScale - 1e-6 ? maxScalePct : Math.max(20, Math.round(scaleNow * 100));
+  const isEnlarged = currentScale > 100 || expanded;
 
   const handleScaleSliderChange = (newScalePercent: number) => {
-    const maxBox = getDefaultCropBox(W, H, targetRatio);
-    const factor = Math.max(0.15, Math.min(1.0, newScalePercent / 100));
-    const newW = maxBox.width * factor;
-    const newH = maxBox.height * factor;
-
-    // Keep the current center
-    const centerX = activeCropBox.x + activeCropBox.width / 2;
-    const centerY = activeCropBox.y + activeCropBox.height / 2;
-
-    const newX = Math.max(0, Math.min(1 - newW, centerX - newW / 2));
-    const newY = Math.max(0, Math.min(1 - newH, centerY - newH / 2));
-
-    updateCropBox({
-      x: newX,
-      y: newY,
-      width: newW,
-      height: newH,
-    });
+    const scale = newScalePercent >= maxScalePct ? maxScale : newScalePercent / 100;
+    updateCropBox(scaleFrame(activeCropBox, W, H, targetRatio, scale));
   };
 
   // Drag start handler (for move or corner resize)
@@ -281,10 +306,13 @@ export const ReframeModal: React.FC<ReframeModalProps> = ({
     const clientX = 'touches' in e ? e.touches[0].clientX : e.clientX;
     const clientY = 'touches' in e ? e.touches[0].clientY : e.clientY;
 
+    const rect = containerRef.current?.getBoundingClientRect();
     dragStartRef.current = {
       clientX,
       clientY,
       startBox: { ...activeCropBox },
+      unitX: rect && rect.width > 0 ? view.w / rect.width : 0,
+      unitY: rect && rect.height > 0 ? view.h / rect.height : 0,
     };
     setDragMode(mode);
   };
@@ -292,128 +320,49 @@ export const ReframeModal: React.FC<ReframeModalProps> = ({
   // Mouse / Touch Move
   const handlePointerMove = useCallback(
     (e: MouseEvent | TouchEvent) => {
-      if (!dragMode || !containerRef.current) return;
-
-      const rect = containerRef.current.getBoundingClientRect();
-      if (rect.width <= 0 || rect.height <= 0) return;
+      if (!dragMode) return;
 
       const clientX = 'touches' in e ? e.touches[0].clientX : e.clientX;
       const clientY = 'touches' in e ? e.touches[0].clientY : e.clientY;
 
-      const deltaX = (clientX - dragStartRef.current.clientX) / rect.width;
-      const deltaY = (clientY - dragStartRef.current.clientY) / rect.height;
-      const { startBox } = dragStartRef.current;
+      const { startBox, unitX, unitY } = dragStartRef.current;
+      const deltaX = (clientX - dragStartRef.current.clientX) * unitX;
+      const deltaY = (clientY - dragStartRef.current.clientY) * unitY;
 
       if (dragMode === 'move') {
-        // Direct 1:1 motion: dragging right increases X, dragging down increases Y
-        const newX = Math.max(0, Math.min(1 - startBox.width, startBox.x + deltaX));
-        const newY = Math.max(0, Math.min(1 - startBox.height, startBox.y + deltaY));
-
-        updateCropBox({
-          ...startBox,
-          x: newX,
-          y: newY,
-        });
-      } else if (dragMode === 'br') {
-        // Bottom-Right corner: top-left (startBox.x, startBox.y) is fixed
-        let newWidth = startBox.width + deltaX;
-        let newHeight = (newWidth * W) / (H * targetRatio);
-
-        // Limit to bounds and min size
-        const maxW = 1 - startBox.x;
-        const maxH = 1 - startBox.y;
-
-        if (newWidth > maxW) {
-          newWidth = maxW;
-          newHeight = (newWidth * W) / (H * targetRatio);
-        }
-        if (newHeight > maxH) {
-          newHeight = maxH;
-          newWidth = (newHeight * H * targetRatio) / W;
-        }
-
-        if (newWidth >= 0.1 && newHeight >= 0.1) {
-          updateCropBox({
-            x: startBox.x,
-            y: startBox.y,
-            width: newWidth,
-            height: newHeight,
-          });
-        }
-      } else if (dragMode === 'tl') {
-        // Top-Left corner: bottom-right (fixedX, fixedY) is fixed
-        const fixedX = startBox.x + startBox.width;
-        const fixedY = startBox.y + startBox.height;
-
-        let newWidth = startBox.width - deltaX;
-        let newHeight = (newWidth * W) / (H * targetRatio);
-
-        if (newWidth > fixedX) {
-          newWidth = fixedX;
-          newHeight = (newWidth * W) / (H * targetRatio);
-        }
-        if (newHeight > fixedY) {
-          newHeight = fixedY;
-          newWidth = (newHeight * H * targetRatio) / W;
-        }
-
-        if (newWidth >= 0.1 && newHeight >= 0.1) {
-          updateCropBox({
-            x: fixedX - newWidth,
-            y: fixedY - newHeight,
-            width: newWidth,
-            height: newHeight,
-          });
-        }
-      } else if (dragMode === 'tr') {
-        // Top-Right corner: bottom-left (startBox.x, fixedY) is fixed
-        const fixedY = startBox.y + startBox.height;
-        let newWidth = startBox.width + deltaX;
-        let newHeight = (newWidth * W) / (H * targetRatio);
-
-        const maxW = 1 - startBox.x;
-        if (newWidth > maxW) {
-          newWidth = maxW;
-          newHeight = (newWidth * W) / (H * targetRatio);
-        }
-        if (newHeight > fixedY) {
-          newHeight = fixedY;
-          newWidth = (newHeight * H * targetRatio) / W;
-        }
-
-        if (newWidth >= 0.1 && newHeight >= 0.1) {
-          updateCropBox({
-            x: startBox.x,
-            y: fixedY - newHeight,
-            width: newWidth,
-            height: newHeight,
-          });
-        }
-      } else if (dragMode === 'bl') {
-        // Bottom-Left corner: top-right (fixedX, startBox.y) is fixed
-        const fixedX = startBox.x + startBox.width;
-        let newWidth = startBox.width - deltaX;
-        let newHeight = (newWidth * W) / (H * targetRatio);
-
-        if (newWidth > fixedX) {
-          newWidth = fixedX;
-          newHeight = (newWidth * W) / (H * targetRatio);
-        }
-        const maxH = 1 - startBox.y;
-        if (newHeight > maxH) {
-          newHeight = maxH;
-          newWidth = (newHeight * H * targetRatio) / W;
-        }
-
-        if (newWidth >= 0.1 && newHeight >= 0.1) {
-          updateCropBox({
-            x: fixedX - newWidth,
-            y: startBox.y,
-            width: newWidth,
-            height: newHeight,
-          });
-        }
+        // Where the frame is larger than the photo the frame fills the stage, so you are
+        // sliding the photo inside it: the photo follows the pointer.
+        updateCropBox(
+          clampFramePosition({
+            ...startBox,
+            x: startBox.width > 1 ? startBox.x - deltaX : startBox.x + deltaX,
+            y: startBox.height > 1 ? startBox.y - deltaY : startBox.y + deltaY,
+          })
+        );
+        return;
       }
+
+      // Corner resize: the opposite corner stays put; the width follows the pointer.
+      const left = dragMode === 'tl' || dragMode === 'bl';
+      const top = dragMode === 'tl' || dragMode === 'tr';
+      const max = maxBoxFor(W, H, targetRatio);
+      const scale = Math.max(
+        MIN_FRAME_SCALE,
+        Math.min(
+          maxFrameScale(W, H, targetRatio),
+          (startBox.width + (left ? -deltaX : deltaX)) / max.width
+        )
+      );
+      const width = max.width * scale;
+      const height = max.height * scale;
+      updateCropBox(
+        clampFramePosition({
+          x: left ? startBox.x + startBox.width - width : startBox.x,
+          y: top ? startBox.y + startBox.height - height : startBox.y,
+          width,
+          height,
+        })
+      );
     },
     [dragMode, W, H, targetRatio, updateCropBox]
   );
@@ -438,7 +387,11 @@ export const ReframeModal: React.FC<ReframeModalProps> = ({
   }, [dragMode, handlePointerMove, handlePointerUp]);
 
   const qualityFill = `${(((item.quality ?? 0.92) - 0.5) / 0.5) * 100}%`;
-  const frameFill = `${((currentScale - 20) / 80) * 100}%`;
+  const scaleSpan = Math.max(1, maxScalePct - 20);
+  // Positions on the track, matching where the 20px thumb's centre sits.
+  const onTrack = (fraction: number) => `calc(10px + (100% - 20px) * ${fraction})`;
+  const frameFill = onTrack((currentScale - 20) / scaleSpan);
+  const frameMark = onTrack(80 / scaleSpan);
   const proofWidth = cropAspect >= 1 ? 132 : Math.round(150 * cropAspect);
   const isNative = item.resize.mode === 'native' || (item.resize.mode === 'scale' && item.resize.scalePercent === 100);
 
@@ -522,38 +475,52 @@ export const ReframeModal: React.FC<ReframeModalProps> = ({
                   id="original-image-crop-canvas"
                   className="relative overflow-hidden"
                   style={{
-                    aspectRatio: `${W} / ${H}`,
-                    width: `min(calc(100cqw - 12px), calc((100cqh - 12px) * ${W / H}))`,
+                    aspectRatio: `${view.w * W} / ${view.h * H}`,
+                    width: `min(calc(100cqw - 12px), calc((100cqh - 12px) * ${(view.w * W) / (view.h * H)}))`,
                   }}
                 >
+                  {/* Background of an enlarged frame, as it will be exported */}
+                  {expanded && (
+                    <div className="absolute overflow-hidden pointer-events-none" style={toView(activeCropBox)}>
+                      <FillLayer item={item} cropBox={activeCropBox} />
+                    </div>
+                  )}
+
                   {/* Full image, rotated and mirrored as it will be exported */}
-                  <OrientedImage item={item} alt={item.name} />
+                  <div className="absolute pointer-events-none" style={toView({ x: 0, y: 0, width: 1, height: 1 })}>
+                    <OrientedImage item={item} alt={item.name} />
+                  </div>
 
                   {/* Dimmed surround outside the crop frame */}
                   <div
                     className="absolute top-0 left-0 right-0 bg-ink/50 pointer-events-none"
-                    style={{ height: `${activeCropBox.y * 100}%` }}
+                    style={{ height: `${frameRect.t}%` }}
                   />
                   <div
                     className="absolute left-0 right-0 bottom-0 bg-ink/50 pointer-events-none"
-                    style={{ top: `${(activeCropBox.y + activeCropBox.height) * 100}%` }}
+                    style={{ top: `${frameRect.t + frameRect.h}%` }}
                   />
                   <div
                     className="absolute left-0 bg-ink/50 pointer-events-none"
-                    style={{
-                      top: `${activeCropBox.y * 100}%`,
-                      height: `${activeCropBox.height * 100}%`,
-                      width: `${activeCropBox.x * 100}%`,
-                    }}
+                    style={{ top: `${frameRect.t}%`, height: `${frameRect.h}%`, width: `${frameRect.l}%` }}
                   />
                   <div
                     className="absolute right-0 bg-ink/50 pointer-events-none"
                     style={{
-                      top: `${activeCropBox.y * 100}%`,
-                      height: `${activeCropBox.height * 100}%`,
-                      left: `${(activeCropBox.x + activeCropBox.width) * 100}%`,
+                      top: `${frameRect.t}%`,
+                      height: `${frameRect.h}%`,
+                      left: `${frameRect.l + frameRect.w}%`,
                     }}
                   />
+
+                  {/* The photo's own edges, once the frame goes past them */}
+                  {expanded && (
+                    <div
+                      aria-hidden="true"
+                      className="absolute border border-dashed border-desk/90 mix-blend-difference pointer-events-none"
+                      style={toView({ x: 0, y: 0, width: 1, height: 1 })}
+                    />
+                  )}
 
                   {/* Interactive crop frame */}
                   <div
@@ -564,10 +531,10 @@ export const ReframeModal: React.FC<ReframeModalProps> = ({
                       dragMode === 'move' ? 'cursor-grabbing' : 'cursor-grab'
                     }`}
                     style={{
-                      left: `${activeCropBox.x * 100}%`,
-                      top: `${activeCropBox.y * 100}%`,
-                      width: `${activeCropBox.width * 100}%`,
-                      height: `${activeCropBox.height * 100}%`,
+                      left: `${frameRect.l}%`,
+                      top: `${frameRect.t}%`,
+                      width: `${frameRect.w}%`,
+                      height: `${frameRect.h}%`,
                     }}
                   >
                     {showGrid && (
@@ -617,16 +584,26 @@ export const ReframeModal: React.FC<ReframeModalProps> = ({
                   id="modal-frame-size-slider"
                   type="range"
                   min="20"
-                  max="100"
+                  max={maxScalePct}
                   step="1"
                   value={currentScale}
                   onChange={(e) => handleScaleSliderChange(parseInt(e.target.value, 10))}
-                  className="lp-range w-24 md:w-32"
-                  style={{ '--fill': frameFill } as React.CSSProperties}
+                  aria-valuetext={`${currentScale} %${isEnlarged ? ', agrandi au-delà de la photo' : ''}`}
+                  className="lp-range lp-range-marked w-28 md:w-40"
+                  style={{ '--fill': frameFill, '--mark': frameMark } as React.CSSProperties}
                 />
-                <span className="font-serif text-[13px] text-ink w-12 whitespace-nowrap text-right tracking-normal">
+                <span
+                  className={`font-serif text-[13px] w-12 whitespace-nowrap text-right tracking-normal ${
+                    isEnlarged ? 'text-sienna font-semibold' : 'text-ink'
+                  }`}
+                >
                   {currentScale} %
                 </span>
+                {isEnlarged && (
+                  <span className="rounded-full bg-sienna px-2 text-[11px] leading-[18px] font-semibold tracking-[0.05em] text-desk normal-case">
+                    Agrandi
+                  </span>
+                )}
               </label>
               <span aria-hidden="true" className="w-px h-6 bg-fiber" />
               <button
@@ -716,6 +693,80 @@ export const ReframeModal: React.FC<ReframeModalProps> = ({
                 </span>
               </div>
             </div>
+
+            {/* Background of an enlarged frame */}
+            {expanded && (
+              <div className="flex flex-col gap-2.5 rounded-lg border border-sienna/40 bg-white p-3">
+                <div className="flex items-baseline justify-between gap-3">
+                  <span id="fill-label" className="label-field">
+                    Fond
+                  </span>
+                  <span className="archival">Autour de la photo</span>
+                </div>
+                <div role="group" aria-labelledby="fill-label" className="segmented grid-cols-2">
+                  {(
+                    [
+                      ['blur', 'Flou'],
+                      ['color', 'Couleur'],
+                    ] as const
+                  ).map(([mode, label]) => (
+                    <button
+                      key={mode}
+                      type="button"
+                      aria-pressed={fill.mode === mode}
+                      onClick={() => setFill({ mode })}
+                      className={`segment ${fill.mode === mode ? 'segment-on' : ''}`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+                {fill.mode === 'color' && (
+                  <div className="flex flex-wrap items-center gap-1.5" aria-label="Couleur du fond">
+                    {(
+                      [
+                        ['Bords', undefined, fillBg?.edgeColor ?? '#ffffff'],
+                        ['Blanc', '#ffffff', '#ffffff'],
+                        ['Noir', '#000000', '#000000'],
+                      ] as const
+                    ).map(([label, value, swatch]) => {
+                      const on = fill.color === value;
+                      return (
+                        <button
+                          key={label}
+                          type="button"
+                          aria-pressed={on}
+                          onClick={() => setFill({ color: value })}
+                          title={label === 'Bords' ? 'Couleur moyenne des bords de la photo' : label}
+                          className={`chip ${on ? 'chip-on' : 'chip-off'} gap-1.5`}
+                        >
+                          <span
+                            aria-hidden="true"
+                            className="size-3.5 rounded-full ring-1 ring-fiber"
+                            style={{ background: swatch }}
+                          />
+                          {label}
+                        </button>
+                      );
+                    })}
+                    <label
+                      className={`chip ${
+                        fill.color && fill.color !== '#ffffff' && fill.color !== '#000000' ? 'chip-on' : 'chip-off'
+                      } gap-1.5 cursor-pointer`}
+                    >
+                      <input
+                        type="color"
+                        value={fillColor}
+                        onChange={(e) => setFill({ color: e.target.value })}
+                        aria-label="Choisir une autre couleur"
+                        className="size-4 cursor-pointer border-0 bg-transparent p-0"
+                      />
+                      Autre
+                    </label>
+                  </div>
+                )}
+              </div>
+            )}
 
             {/* Stock */}
             <div className="flex flex-col gap-2.5">

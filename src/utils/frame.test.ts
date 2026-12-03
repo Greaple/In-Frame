@@ -76,7 +76,13 @@ describe('frame position', () => {
 describe('frame scale', () => {
   test('the slider reaches 200 %, or further when the whole photo needs more', () => {
     close(maxFrameScale(1000, 1000, R16_27), 2);
-    close(maxFrameScale(900, 1600, 21 / 9), 4.15);
+    close(maxFrameScale(900, 1600, 21 / 9), (21 * 1600) / (9 * 900));
+  });
+
+  test('at the maximum the whole photo just fits, with no sliver of background', () => {
+    const r = 9 / 16;
+    const box = scaleFrame({ x: 0, y: 0, width: 1, height: 1 }, 1000, 800, r, maxFrameScale(1000, 800, r));
+    assertBox(box, { x: 0, y: 0.5 - box.height / 2, width: 1, height: box.height });
   });
 
   test('100 % is the largest frame inside the photo', () => {

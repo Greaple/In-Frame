@@ -37,11 +37,10 @@ export function frameScale(box: CropBox, W: number, H: number, ratio: number): n
   return box.width / maxBoxFor(W, H, ratio).width;
 }
 
-/** Largest frame scale: 200 %, or enough for the whole photo to fit in the frame. */
+/** Largest frame scale: 200 %, or exactly enough for the whole photo to fit in the frame. */
 export function maxFrameScale(W: number, H: number, ratio: number): number {
   const max = maxBoxFor(W, H, ratio);
-  const wholePhoto = 1 / Math.min(max.width, max.height);
-  return Math.max(2, Math.ceil(wholePhoto * 100 - EPS) / 100);
+  return Math.max(2, 1 / Math.min(max.width, max.height));
 }
 
 export const MIN_FRAME_SCALE = 0.15;
