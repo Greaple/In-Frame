@@ -3,8 +3,6 @@ import { Upload } from 'lucide-react';
 
 interface DropZoneProps {
   onFilesSelected: (files: File[]) => void;
-  onLoadSamples: () => Promise<void>;
-  isLoadingSamples: boolean;
   compact?: boolean;
 }
 
@@ -28,8 +26,6 @@ const PrintScene: React.FC<{ sky: string; sun: string; hill: string; ground: str
 
 export const DropZone: React.FC<DropZoneProps> = ({
   onFilesSelected,
-  onLoadSamples,
-  isLoadingSamples,
   compact = false,
 }) => {
   const [isDragOver, setIsDragOver] = useState(false);
@@ -170,24 +166,6 @@ export const DropZone: React.FC<DropZoneProps> = ({
         >
           <Upload className="size-[17px]" strokeWidth={1.75} aria-hidden="true" />
           Choisir des images
-        </button>
-        <button
-          id="load-sample-images-button"
-          type="button"
-          disabled={isLoadingSamples}
-          onClick={(e) => {
-            e.stopPropagation();
-            onLoadSamples();
-          }}
-          className="btn-quiet min-h-12 px-[22px] text-[15px]"
-        >
-          {isLoadingSamples && (
-            <span
-              aria-hidden="true"
-              className="size-4 rounded-full border-2 border-ink-muted border-t-transparent animate-spin"
-            />
-          )}
-          {isLoadingSamples ? 'Développement des exemples…' : 'Charger des exemples'}
         </button>
       </div>
     </div>

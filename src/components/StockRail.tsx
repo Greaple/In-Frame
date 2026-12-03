@@ -6,15 +6,6 @@ import {
   parseCustomRatio,
 } from '../constants/aspectRatios';
 
-const CUSTOM_PRESETS = [
-  { label: '5:7', w: 5, h: 7 },
-  { label: '7:5', w: 7, h: 5 },
-  { label: '18:9', w: 18, h: 9 },
-  { label: '1:2', w: 1, h: 2 },
-  { label: '2:1', w: 2, h: 1 },
-  { label: '2.39:1', w: 2.39, h: 1 },
-];
-
 interface StockRailProps {
   /** The batch-wide aspect ratio id ('original', '1:1', 'custom:5:7', …). */
   aspectRatioId: string;
@@ -134,22 +125,6 @@ export const StockRail: React.FC<StockRailProps> = ({ aspectRatioId, onRatioChan
         >
           Appliquer {customW || '?'} : {customH || '?'} à tous
         </button>
-        <div className="flex flex-wrap gap-1.5" aria-label="Préréglages personnalisés">
-          {CUSTOM_PRESETS.map((p) => (
-            <button
-              key={p.label}
-              type="button"
-              onClick={() => {
-                setCustomW(String(p.w));
-                setCustomH(String(p.h));
-                applyCustom(String(p.w), String(p.h));
-              }}
-              className="chip chip-off min-h-8 px-3 text-xs font-serif"
-            >
-              {p.label}
-            </button>
-          ))}
-        </div>
       </div>
     </aside>
   );

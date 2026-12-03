@@ -178,14 +178,6 @@ export const ReframeModal: React.FC<ReframeModalProps> = ({
     applyCustomRatio(nextW, nextH);
   };
 
-  const handleSelectPreset = (presetW: number, presetH: number) => {
-    const nextW = String(presetW);
-    const nextH = String(presetH);
-    setCustomW(nextW);
-    setCustomH(nextH);
-    applyCustomRatio(nextW, nextH);
-  };
-
   const handleFormatSelect = (format: OutputFormat) => {
     onUpdateItem({
       ...item,
@@ -799,25 +791,6 @@ export const ReframeModal: React.FC<ReframeModalProps> = ({
                   >
                     <ArrowLeftRight className="size-4" aria-hidden="true" />
                   </button>
-                </div>
-                <div className="flex flex-wrap gap-1.5" aria-label="Préréglages personnalisés">
-                  {[
-                    { label: '5:7', w: 5, h: 7 },
-                    { label: '7:5', w: 7, h: 5 },
-                    { label: '18:9', w: 18, h: 9 },
-                    { label: '1:2', w: 1, h: 2 },
-                    { label: '2:1', w: 2, h: 1 },
-                    { label: '2.39:1', w: 2.39, h: 1 },
-                  ].map((preset) => (
-                    <button
-                      key={preset.label}
-                      type="button"
-                      onClick={() => handleSelectPreset(preset.w, preset.h)}
-                      className="chip chip-off min-h-8 px-3 text-xs font-serif"
-                    >
-                      {preset.label}
-                    </button>
-                  ))}
                 </div>
               </div>
             </div>

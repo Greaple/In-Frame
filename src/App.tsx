@@ -7,7 +7,6 @@ import { ImageCard } from './components/ImageCard';
 import { ReframeModal } from './components/ReframeModal';
 import { ZipProgressModal } from './components/ZipProgressModal';
 import { getAspectRatioById } from './constants/aspectRatios';
-import { SAMPLE_IMAGES } from './constants/sampleImages';
 import { BatchGlobalSettings, ImageItem, OutputFormat, ResizeMode } from './types';
 import {
   downloadAllAsZip,
@@ -72,7 +71,6 @@ function withRatio(item: ImageItem, ratioId: string): ImageItem {
 export default function App() {
   const [images, setImages] = useState<ImageItem[]>([]);
   const [activeModalItem, setActiveModalItem] = useState<ImageItem | null>(null);
-  const [isLoadingSamples, setIsLoadingSamples] = useState(false);
   const [isProcessingZip, setIsProcessingZip] = useState(false);
   const [zipProgress, setZipProgress] = useState(0);
   const [zipStatusText, setZipStatusText] = useState('');
@@ -144,143 +142,6 @@ export default function App() {
     },
     [globalSettings]
   );
-
-  // Fallback procedural image generator if remote fetch fails or is offline
-  const createProceduralImageFile = (
-    name: string,
-    width: number,
-    height: number,
-    theme: 'sunset' | 'architecture' | 'portrait'
-  ): Promise<File> => {
-    return new Promise((resolve) => {
-      const canvas = document.createElement('canvas');
-      canvas.width = width;
-      canvas.height = height;
-      const ctx = canvas.getContext('2d')!;
-
-      if (theme === 'sunset') {
-        const grad = ctx.createLinearGradient(0, 0, 0, height);
-        grad.addColorStop(0, '#1e1b4b');
-        grad.addColorStop(0.4, '#db2777');
-        grad.addColorStop(0.7, '#f59e0b');
-        grad.addColorStop(1, '#065f46');
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, width, height);
-
-        // Sun
-        ctx.beginPath();
-        ctx.arc(width * 0.5, height * 0.55, width * 0.15, 0, Math.PI * 2);
-        ctx.fillStyle = '#fef08a';
-        ctx.fill();
-
-        // Mountain silhouettes
-        ctx.beginPath();
-        ctx.moveTo(0, height);
-        ctx.lineTo(width * 0.25, height * 0.65);
-        ctx.lineTo(width * 0.5, height * 0.8);
-        ctx.lineTo(width * 0.75, height * 0.55);
-        ctx.lineTo(width, height);
-        ctx.fillStyle = '#0f172a';
-        ctx.fill();
-      } else if (theme === 'architecture') {
-        const grad = ctx.createLinearGradient(0, 0, width, height);
-        grad.addColorStop(0, '#0f172a');
-        grad.addColorStop(0.5, '#334155');
-        grad.addColorStop(1, '#cbd5e1');
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, width, height);
-
-        // Architectural geometric structures
-        ctx.fillStyle = '#f8fafc';
-        ctx.fillRect(width * 0.15, height * 0.2, width * 0.35, height * 0.8);
-
-        ctx.fillStyle = '#64748b';
-        ctx.fillRect(width * 0.55, height * 0.35, width * 0.3, height * 0.65);
-      } else {
-        const grad = ctx.createRadialGradient(
-          width * 0.5,
-          height * 0.45,
-          width * 0.1,
-          width * 0.5,
-          height * 0.5,
-          width * 0.7
-        );
-        grad.addColorStop(0, '#fed7aa');
-        grad.addColorStop(0.6, '#ea580c');
-        grad.addColorStop(1, '#431407');
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, width, height);
-
-        // Stylized portrait silhouette
-        ctx.beginPath();
-        ctx.arc(width * 0.5, height * 0.4, width * 0.18, 0, Math.PI * 2);
-        ctx.fillStyle = '#7c2d12';
-        ctx.fill();
-
-        ctx.beginPath();
-        ctx.ellipse(width * 0.5, height * 0.85, width * 0.35, height * 0.3, 0, 0, Math.PI * 2);
-        ctx.fillStyle = '#451a03';
-        ctx.fill();
-      }
-
-      // Add descriptive label watermark
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
-      ctx.font = `bold ${Math.round(width * 0.03)}px sans-serif`;
-      ctx.fillText(`Exemple : ${name} (${width} × ${height})`, width * 0.05, height * 0.95);
-
-      canvas.toBlob(
-        (blob) => {
-          const file = new File([blob!], name, { type: 'image/jpeg' });
-          resolve(file);
-        },
-        'image/jpeg',
-        0.95
-      );
-    });
-  };
-
-  // Load sample photos for rapid testing
-  const handleLoadSamples = async () => {
-    setIsLoadingSamples(true);
-    const filesToLoad: File[] = [];
-
-    try {
-      // Try to fetch remote sample photos, with robust procedural fallback
-      for (let i = 0; i < SAMPLE_IMAGES.length; i++) {
-        const sample = SAMPLE_IMAGES[i];
-        try {
-          const res = await fetch(sample.url, { mode: 'cors' });
-          if (res.ok) {
-            const blob = await res.blob();
-            filesToLoad.push(new File([blob], sample.name, { type: sample.format }));
-            continue;
-          }
-        } catch {
-          // Fallback to local high-res procedural generation
-        }
-
-        const theme = i === 0 ? 'sunset' : i === 1 ? 'architecture' : 'portrait';
-        const dims =
-          i === 0
-            ? { w: 3840, h: 2160 }
-            : i === 1
-            ? { w: 2400, h: 3000 }
-            : { w: 3000, h: 3000 };
-        const proceduralFile = await createProceduralImageFile(
-          sample.name,
-          dims.w,
-          dims.h,
-          theme
-        );
-        filesToLoad.push(proceduralFile);
-      }
-    } catch (err) {
-      console.error('Error generating sample images:', err);
-    }
-
-    await processFiles(filesToLoad);
-    setIsLoadingSamples(false);
-  };
 
   // Batch actions
   const handleApplyRatioToAll = (ratioId: string) => {
@@ -497,8 +358,6 @@ export default function App() {
             <div className="flex-[1_1_520px] min-w-0">
               <DropZone
                 onFilesSelected={processFiles}
-                onLoadSamples={handleLoadSamples}
-                isLoadingSamples={isLoadingSamples}
               />
             </div>
           </section>
@@ -546,8 +405,6 @@ export default function App() {
 
             <DropZone
               onFilesSelected={processFiles}
-              onLoadSamples={handleLoadSamples}
-              isLoadingSamples={isLoadingSamples}
               compact
             />
 
