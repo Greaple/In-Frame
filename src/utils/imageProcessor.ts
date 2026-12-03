@@ -1,7 +1,14 @@
 import JSZip from 'jszip';
 import { getAspectRatioById } from '../constants/aspectRatios';
 import { CropBox, ImageItem, OutputFormat, ReframeSettings } from '../types';
-import { clampFramePosition, maxBoxFor, maxFrameScale } from './frame';
+import {
+  clampFramePosition,
+  getFillCoverRect,
+  isExpanded,
+  maxBoxFor,
+  maxFrameScale,
+} from './frame';
+import { getFillBackground } from './fillBackground';
 
 export function formatBytes(bytes: number, decimals = 1): string {
   // French units and typography: decimal comma, non-breaking space before the unit.
@@ -364,6 +371,44 @@ export function loadImage(src: string): Promise<HTMLImageElement> {
   });
 }
 
+/** Fills an enlarged frame's background (colour, or the blurred photo) on the output canvas. */
+async function paintFill(ctx: CanvasRenderingContext2D, item: ImageItem, coords: CropCoordinates) {
+  const box = clampFramePosition(currentCropBox(item));
+  if (!isExpanded(box)) return;
+
+  const { width: TW, height: TH } = getOrientedSize(
+    item.originalWidth,
+    item.originalHeight,
+    item.reframe.rotation
+  );
+  const sx = coords.outputWidth / coords.cropWidth;
+  const sy = coords.outputHeight / coords.cropHeight;
+  const fill = item.reframe.fill;
+
+  if (fill?.mode === 'color' && fill.color) {
+    ctx.fillStyle = fill.color;
+    ctx.fillRect(0, 0, coords.outputWidth, coords.outputHeight);
+    return;
+  }
+
+  const bg = await getFillBackground(item);
+  if (fill?.mode === 'color') {
+    ctx.fillStyle = bg.edgeColor;
+    ctx.fillRect(0, 0, coords.outputWidth, coords.outputHeight);
+    return;
+  }
+
+  const rect = getFillCoverRect(box);
+  const blurred = await loadImage(bg.url);
+  ctx.drawImage(
+    blurred,
+    (rect.x * TW - coords.cropX) * sx,
+    (rect.y * TH - coords.cropY) * sy,
+    rect.width * TW * sx,
+    rect.height * TH * sy
+  );
+}
+
 /**
  * Renders the reframed and cropped image to high-resolution canvas and exports as Blob
  */
@@ -402,6 +447,9 @@ export async function processImageItem(
     ctx.fillStyle = '#FFFFFF';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
   }
+
+  // An enlarged frame: paint the background where the photo doesn't reach.
+  await paintFill(ctx, item, coords);
 
   // Orient, crop and scale in one transform; the canvas clips everything outside the crop.
   const m = getExportTransform(item);

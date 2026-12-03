@@ -73,3 +73,64 @@ export function getFillCoverRect(box: CropBox): CropBox {
     height: side,
   };
 }
+
+// ---------------------------------------------------------------------------
+// Fill background pixels (pure, so the browser code that uses them stays thin)
+// ---------------------------------------------------------------------------
+
+/** One box-blur pass along rows (dx = 1) or columns, edges clamped. */
+function blurLine(src: Float32Array, dst: Float32Array, w: number, h: number, r: number, horizontal: boolean) {
+  const lines = horizontal ? h : w;
+  const len = horizontal ? w : h;
+  const at = (line: number, i: number) => (horizontal ? line * w + i : i * w + line) * 4;
+  const span = 2 * r + 1;
+  for (let line = 0; line < lines; line++) {
+    for (let c = 0; c < 3; c++) {
+      let sum = 0;
+      for (let k = -r; k <= r; k++) sum += src[at(line, Math.min(len - 1, Math.max(0, k))) + c];
+      for (let i = 0; i < len; i++) {
+        dst[at(line, i) + c] = sum / span;
+        sum +=
+          src[at(line, Math.min(len - 1, i + r + 1)) + c] - src[at(line, Math.max(0, i - r)) + c];
+      }
+    }
+  }
+}
+
+/** Separable box blur repeated `passes` times (≈ Gaussian); returns an opaque copy. */
+export function boxBlur(
+  data: Uint8ClampedArray,
+  w: number,
+  h: number,
+  radius: number,
+  passes: number
+): Uint8ClampedArray {
+  let a = Float32Array.from(data);
+  let b = new Float32Array(a.length);
+  for (let p = 0; p < passes; p++) {
+    blurLine(a, b, w, h, radius, true);
+    blurLine(b, a, w, h, radius, false);
+  }
+  const out = Uint8ClampedArray.from(a);
+  for (let i = 3; i < out.length; i += 4) out[i] = 255;
+  return out;
+}
+
+const hex = (n: number) => Math.round(n).toString(16).padStart(2, '0');
+
+/** Average colour of the outermost ring of pixels, as #rrggbb. */
+export function averageEdgeColor(data: Uint8ClampedArray, w: number, h: number): string {
+  const sum = [0, 0, 0];
+  let count = 0;
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      if (x !== 0 && y !== 0 && x !== w - 1 && y !== h - 1) continue;
+      const i = (y * w + x) * 4;
+      sum[0] += data[i];
+      sum[1] += data[i + 1];
+      sum[2] += data[i + 2];
+      count++;
+    }
+  }
+  return `#${sum.map((v) => hex(v / Math.max(1, count))).join('')}`;
+}

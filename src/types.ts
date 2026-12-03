@@ -18,6 +18,15 @@ export interface CropBox {
   height: number; // 0 to 1 normalized height
 }
 
+/** How the part of an enlarged frame outside the photo is filled. */
+export type FillMode = 'blur' | 'color';
+
+export interface FillSettings {
+  mode: FillMode;
+  /** #rrggbb; defaults to the average colour of the photo's edges. */
+  color?: string;
+}
+
 export interface ReframeSettings {
   cropBox?: CropBox;
   offsetX: number; // percentage offset from center (-0.5 to 0.5)
@@ -26,6 +35,8 @@ export interface ReframeSettings {
   rotation: number; // 0, 90, 180, 270 degrees
   flipH: boolean;
   flipV: boolean;
+  /** Background for an enlarged frame; absent means blur. */
+  fill?: FillSettings;
 }
 
 export type ResizeMode = 'native' | 'width' | 'height' | 'scale';

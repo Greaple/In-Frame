@@ -2,6 +2,8 @@ import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CropBox, ImageItem } from '../types';
 import {
+  averageEdgeColor,
+  boxBlur,
   clampFramePosition,
   frameScale,
   getFillCoverRect,
@@ -135,5 +137,45 @@ describe('expanded frames elsewhere', () => {
       width: 1.5,
       height: 1.5,
     });
+  });
+});
+
+/** RGBA buffer of w x h filled by a colour function. */
+const image = (w: number, h: number, colour: (x: number, y: number) => [number, number, number]) => {
+  const data = new Uint8ClampedArray(w * h * 4);
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      data.set([...colour(x, y), 255], (y * w + x) * 4);
+    }
+  }
+  return data;
+};
+
+describe('fill background pixels', () => {
+  test('blurring a flat image leaves it unchanged', () => {
+    const flat = image(8, 6, () => [40, 80, 120]);
+    assert.deepEqual(boxBlur(flat, 8, 6, 2, 3), flat);
+  });
+
+  test('blurring spreads a bright pixel and keeps the overall brightness', () => {
+    // A 5 x 5 white patch in the middle of a black 31 x 31 image (8-bit rounding loses a
+    // little of the faint tail, hence the 2 % tolerance).
+    const patch = image(31, 31, (x, y) =>
+      Math.abs(x - 15) <= 2 && Math.abs(y - 15) <= 2 ? [255, 255, 255] : [0, 0, 0]
+    );
+    const out = boxBlur(patch, 31, 31, 2, 3);
+    let total = 0;
+    for (let i = 0; i < out.length; i += 4) total += out[i];
+    assert.ok(Math.abs(total - 25 * 255) <= 25 * 255 * 0.02, `total red ${total}`);
+    assert.ok(out[(15 * 31 + 15) * 4] < 255, 'centre dimmed');
+    assert.ok(out[(15 * 31 + 19) * 4] > 0, 'neighbour lit');
+    assert.equal(out[3], 255, 'opaque');
+  });
+
+  test('edge colour averages only the border pixels', () => {
+    const framed = image(6, 5, (x, y) =>
+      x === 0 || y === 0 || x === 5 || y === 4 ? [255, 0, 0] : [0, 0, 255]
+    );
+    assert.equal(averageEdgeColor(framed, 6, 5), '#ff0000');
   });
 });
