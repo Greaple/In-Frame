@@ -599,11 +599,16 @@ export const ReframeModal: React.FC<ReframeModalProps> = ({
                 >
                   {currentScale} %
                 </span>
-                {isEnlarged && (
-                  <span className="rounded-full bg-sienna px-2 text-[11px] leading-[18px] font-semibold tracking-[0.05em] text-desk normal-case">
-                    Agrandi
-                  </span>
-                )}
+                {/* Always laid out (hidden under 100 %) so the toolbar keeps its width and the
+                    slider doesn't shift under the pointer when crossing 100 %. */}
+                <span
+                  aria-hidden={!isEnlarged}
+                  className={`rounded-full bg-sienna px-2 text-[11px] leading-[18px] font-semibold tracking-[0.05em] text-desk normal-case ${
+                    isEnlarged ? '' : 'invisible'
+                  }`}
+                >
+                  Agrandi
+                </span>
               </label>
               <span aria-hidden="true" className="w-px h-6 bg-fiber" />
               <button
