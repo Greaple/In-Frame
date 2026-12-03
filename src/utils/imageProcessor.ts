@@ -1,6 +1,7 @@
 import JSZip from 'jszip';
 import { getAspectRatioById } from '../constants/aspectRatios';
 import { CropBox, ImageItem, OutputFormat, ReframeSettings } from '../types';
+import { clampFramePosition, maxBoxFor, maxFrameScale } from './frame';
 
 export function formatBytes(bytes: number, decimals = 1): string {
   // French units and typography: decimal comma, non-breaking space before the unit.
@@ -163,13 +164,6 @@ export function getOrientedImageLayout(W: number, H: number, rotation: number) {
 // Crop box
 // ---------------------------------------------------------------------------
 
-/** Largest normalized box of the given pixel aspect ratio that fits a W x H image. */
-function maxBoxFor(W: number, H: number, ratio: number) {
-  return W / H > ratio
-    ? { width: (H * ratio) / W, height: 1 }
-    : { width: 1, height: W / (ratio * H) };
-}
-
 /**
  * Returns a normalized crop box fitting within source dimensions for a given target ratio
  */
@@ -206,7 +200,8 @@ export function getDefaultCropBox(
 
 /**
  * Fits a crop box to a new aspect ratio, keeping its centre and its size relative to the
- * largest possible frame. Re-applying the same ratio leaves a box unchanged.
+ * largest frame inside the photo (enlarged frames stay enlarged, within the new maximum).
+ * Re-applying the same ratio leaves a box unchanged.
  */
 export function updateCropBoxForRatio(
   currentBox: CropBox | undefined,
@@ -222,21 +217,22 @@ export function updateCropBoxForRatio(
   const centerY = currentBox.y + currentBox.height / 2;
 
   const currentAspect = (currentBox.width * W) / (currentBox.height * H);
+  const ratio = newRatio ?? W / H;
   const scale = Math.max(
     0.05,
-    Math.min(1, currentBox.width / maxBoxFor(W, H, currentAspect).width)
+    Math.min(maxFrameScale(W, H, ratio), currentBox.width / maxBoxFor(W, H, currentAspect).width)
   );
 
-  const target = maxBoxFor(W, H, newRatio ?? W / H);
-  const width = Math.min(1, target.width * scale);
-  const height = Math.min(1, target.height * scale);
+  const target = maxBoxFor(W, H, ratio);
+  const width = target.width * scale;
+  const height = target.height * scale;
 
-  return {
-    x: Math.max(0, Math.min(1 - width, centerX - width / 2)),
-    y: Math.max(0, Math.min(1 - height, centerY - height / 2)),
+  return clampFramePosition({
+    x: centerX - width / 2,
+    y: centerY - height / 2,
     width,
     height,
-  };
+  });
 }
 
 function currentCropBox(item: ImageItem): CropBox {
@@ -305,12 +301,13 @@ export function calculateCropCoordinates(item: ImageItem): CropCoordinates {
     item.reframe.rotation
   );
   const { resize } = item;
-  const box = currentCropBox(item);
+  // The frame may extend past the photo (enlarged); export fills the gap.
+  const box = clampFramePosition(currentCropBox(item));
 
-  const cropW = Math.max(10, Math.min(W, box.width * W));
-  const cropH = Math.max(10, Math.min(H, box.height * H));
-  const cropX = Math.max(0, Math.min(W - cropW, box.x * W));
-  const cropY = Math.max(0, Math.min(H - cropH, box.y * H));
+  const cropW = Math.max(10, box.width * W);
+  const cropH = Math.max(10, box.height * H);
+  const cropX = box.x * W;
+  const cropY = box.y * H;
 
   // Determine final output resolution
   let outW = Math.round(cropW);
