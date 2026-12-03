@@ -3,14 +3,14 @@ import { Archive, Lock } from 'lucide-react';
 import { BatchGlobalSettings, OutputFormat, ResizeMode } from '../types';
 
 const FORMATS: { id: OutputFormat; name: string; desc: string }[] = [
-  { id: 'original', name: 'Conserver l’original', desc: 'Chaque tirage garde son format' },
-  { id: 'jpeg', name: 'JPEG', desc: 'Universel · .jpg' },
-  { id: 'png', name: 'PNG', desc: 'Sans perte, garde la transparence' },
-  { id: 'webp', name: 'WebP', desc: 'Les fichiers les plus légers pour le web' },
+  { id: 'original', name: 'Conserver l’original', desc: 'Chaque photo garde son format d’origine' },
+  { id: 'jpeg', name: 'JPEG', desc: 'Standard universel · .jpg' },
+  { id: 'png', name: 'PNG', desc: 'Sans perte · préserve la transparence' },
+  { id: 'webp', name: 'WebP', desc: 'Léger et optimisé pour le web' },
 ];
 
 const WIDTH_PRESETS: { label: string; width?: number }[] = [
-  { label: 'Taille d’origine' },
+  { label: 'Pleine largeur' },
   { label: '1080 px', width: 1080 },
   { label: '1920 px', width: 1920 },
   { label: '2560 px', width: 2560 },
@@ -82,15 +82,15 @@ export const DevelopingPanel: React.FC<DevelopingPanelProps> = ({
       className="sheet flex-[1_1_300px] min-w-0 p-5 flex flex-col gap-[22px]"
     >
       <div className="flex flex-col gap-1">
-        <span className="label-caps">Développement</span>
+        <span className="label-caps">Export</span>
         <h2 id="developing-heading" className="m-0 font-serif text-xl leading-7 font-medium">
-          Format et résolution
+          Format et définition
         </h2>
       </div>
 
       <div role="radiogroup" aria-labelledby="format-label" className="flex flex-col gap-1">
         <span id="format-label" className="label-field mb-1">
-          Format de sortie
+          Format de fichier
         </span>
         {FORMATS.map((f) => {
           const checked = outputFormat === f.id;
@@ -135,15 +135,15 @@ export const DevelopingPanel: React.FC<DevelopingPanelProps> = ({
           style={{ '--fill': qualityFill } as React.CSSProperties}
         />
         <div className="archival flex justify-between">
-          <span>Équilibré 70</span>
-          <span>Conseillé 92</span>
+          <span>Équilibrée 70</span>
+          <span>Conseillée 92</span>
           <span>Max 100</span>
         </div>
       </div>
 
       <div className="flex flex-col gap-2.5">
         <span id="resolution-label" className="label-field">
-          Résolution
+          Définition
         </span>
         <div role="group" aria-labelledby="resolution-label" className="segmented grid-cols-2">
           <button
@@ -162,13 +162,13 @@ export const DevelopingPanel: React.FC<DevelopingPanelProps> = ({
             onClick={() => setMode('scale')}
             className={`segment ${!isNative ? 'segment-on' : ''}`}
           >
-            Échelle libre
+            Redimensionner
           </button>
         </div>
 
         {isNative ? (
           <p className="m-0 text-[13px] leading-[19px] text-ink-muted">
-            Les recadrages sont découpés dans les pixels d’origine. En natif, aucun n’est perdu.
+            Chaque recadrage conserve la définition maximale des pixels d’origine, sans réduction.
           </p>
         ) : (
           <>
@@ -217,9 +217,9 @@ export const DevelopingPanel: React.FC<DevelopingPanelProps> = ({
 
       <div className="border-t border-fiber pt-[18px] flex flex-col gap-3">
         <div className="flex items-baseline justify-between">
-          <span className="font-serif text-lg leading-6 font-semibold">Reliure</span>
+          <span className="font-serif text-lg leading-6 font-semibold">Archive ZIP</span>
           <span className="archival">
-            {totalCount} {totalCount === 1 ? 'épreuve' : 'épreuves'} · un seul ZIP
+            {totalCount} {totalCount === 1 ? 'photo' : 'photos'} · un seul fichier
           </span>
         </div>
         <button
@@ -230,11 +230,11 @@ export const DevelopingPanel: React.FC<DevelopingPanelProps> = ({
           className="btn-stamp min-h-12 text-[15px]"
         >
           <Archive className="size-[17px]" aria-hidden="true" />
-          {isProcessingZip ? 'Reliure…' : `Relier ${totalCount} ${totalCount === 1 ? 'épreuve' : 'épreuves'} en ZIP`}
+          {isProcessingZip ? 'Création du ZIP…' : `Exporter ${totalCount} ${totalCount === 1 ? 'photo' : 'photos'} en ZIP`}
         </button>
         <span className="flex items-center gap-2 text-xs leading-4 font-semibold text-sage">
           <Lock className="size-3.5" aria-hidden="true" />
-          Développé dans votre navigateur — rien n’est envoyé
+          Traitement local dans votre navigateur — aucun envoi
         </span>
       </div>
     </aside>

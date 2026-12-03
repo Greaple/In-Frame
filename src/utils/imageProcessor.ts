@@ -430,7 +430,7 @@ export async function processImageItem(
   const ctx = canvas.getContext('2d');
 
   if (!ctx) {
-    throw new Error('Impossible d’obtenir un contexte de dessin 2D');
+    throw new Error('Impossible d’initialiser le contexte 2D');
   }
 
   ctx.imageSmoothingEnabled = true;
@@ -463,7 +463,7 @@ export async function processImageItem(
     canvas.toBlob(
       (blob) => {
         if (!blob) {
-          reject(new Error('Impossible de créer l’image à partir du canevas'));
+          reject(new Error('Impossible de générer le fichier image'));
           return;
         }
         resolve({
@@ -495,7 +495,7 @@ export async function downloadAllAsZip(
   for (let i = 0; i < total; i++) {
     const item = items[i];
     if (onProgress) {
-      onProgress(Math.round(((i + 0.1) / total) * 80), `Développement : ${item.name}`);
+      onProgress(Math.round(((i + 0.1) / total) * 80), `Traitement : ${item.name}`);
     }
 
     let blob = item.processedBlob;
@@ -534,13 +534,13 @@ export async function downloadAllAsZip(
     (metadata) => {
       if (onProgress) {
         const pct = 85 + Math.round((metadata.percent / 100) * 14);
-        onProgress(pct, `Reliure de l’archive : ${Math.round(metadata.percent)}\u00a0%`);
+        onProgress(pct, `Création de l’archive : ${Math.round(metadata.percent)}\u00a0%`);
       }
     }
   );
 
   if (onProgress) {
-    onProgress(100, 'Prêt à télécharger !');
+    onProgress(100, 'Archive prête !');
   }
 
   // Trigger browser download

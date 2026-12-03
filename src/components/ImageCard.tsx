@@ -105,7 +105,7 @@ export const ImageCard: React.FC<ImageCardProps> = ({
       {/* Per-print stock and format */}
       <div className="flex gap-2 px-0.5">
         <label className="label-caps flex-1 min-w-0 flex flex-col gap-1">
-          Format
+          Ratio
           <select
             value={item.aspectRatioId}
             onChange={(e) => {
@@ -118,24 +118,24 @@ export const ImageCard: React.FC<ImageCardProps> = ({
             className={selectClass}
           >
             {item.aspectRatioId.startsWith('custom:') && (
-              <option value={item.aspectRatioId}>{currentRatio.name} (perso)</option>
+              <option value={item.aspectRatioId}>{currentRatio.name} (libre)</option>
             )}
             {COMMON_ASPECT_RATIOS.map((r) => (
               <option key={r.id} value={r.id}>
                 {r.name} · {r.description.split('·')[0].trim()}
               </option>
             ))}
-            <option value="custom_dialog">Proportion personnalisée…</option>
+            <option value="custom_dialog">Ratio personnalisé…</option>
           </select>
         </label>
         <label className="label-caps flex-1 min-w-0 flex flex-col gap-1">
-          Sortie
+          Format
           <select
             value={item.outputFormat}
             onChange={(e) => onUpdateFormat(item.id, e.target.value as OutputFormat)}
             className={selectClass}
           >
-            <option value="original">Origine ({extension.toUpperCase()})</option>
+            <option value="original">Original ({extension.toUpperCase()})</option>
             <option value="jpeg">JPEG</option>
             <option value="png">PNG</option>
             <option value="webp">WebP</option>
@@ -157,7 +157,7 @@ export const ImageCard: React.FC<ImageCardProps> = ({
           type="button"
           onClick={() => onDownloadSingle(item)}
           aria-label={`Télécharger ${item.name}`}
-          title="Télécharger cette épreuve"
+          title="Télécharger cette photo"
           className="btn-icon"
         >
           <Download className="size-[17px]" strokeWidth={1.75} aria-hidden="true" />
@@ -165,8 +165,8 @@ export const ImageCard: React.FC<ImageCardProps> = ({
         <button
           type="button"
           onClick={() => onRemove(item.id)}
-          aria-label={`Retirer ${item.name} de la table`}
-          title="Retirer de la table"
+          aria-label={`Retirer ${item.name} du lot`}
+          title="Retirer du lot"
           className="btn-icon text-ink-muted hover:text-stamp"
         >
           <Trash2 className="size-[17px]" strokeWidth={1.75} aria-hidden="true" />

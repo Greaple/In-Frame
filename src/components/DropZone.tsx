@@ -100,10 +100,10 @@ export const DropZone: React.FC<DropZoneProps> = ({
           </span>
           <div className="flex flex-col">
             <span className="text-[15px] leading-[22px] font-semibold">
-              {isDragOver ? 'Lâchez pour les poser' : 'Posez d’autres tirages sur la table'}
+              {isDragOver ? 'Relâchez pour ajouter vos photos' : 'Ajouter d’autres photos'}
             </span>
             <span className="text-[13px] leading-[19px] text-ink-muted">
-              Déposez des fichiers JPEG, PNG ou WebP ici, ou parcourez
+              Glissez des fichiers JPEG, PNG ou WebP ici, ou parcourez vos dossiers
             </span>
           </div>
         </div>
@@ -149,9 +149,9 @@ export const DropZone: React.FC<DropZoneProps> = ({
 
       <div className="flex flex-col gap-1.5">
         <h2 className="m-0 font-serif text-[26px] leading-[34px] font-medium tracking-[-0.01em]">
-          {isDragOver ? 'Lâchez pour les poser' : 'Posez vos tirages sur la table'}
+          {isDragOver ? 'Relâchez pour importer' : 'Déposez vos photos ici'}
         </h2>
-        <p className="m-0 text-ink-muted">Glissez vos images ici — JPEG, PNG, WebP, AVIF ou GIF.</p>
+        <p className="m-0 text-ink-muted">Glissez-déposez vos images — JPEG, PNG, WebP, AVIF ou GIF.</p>
       </div>
 
       <div className="flex flex-wrap justify-center gap-2.5">

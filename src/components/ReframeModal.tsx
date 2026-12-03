@@ -420,18 +420,18 @@ export const ReframeModal: React.FC<ReframeModalProps> = ({
               Recadrer · <em>{item.name}</em>
             </h3>
             <span className="archival whitespace-nowrap">
-              Tirage {currentIndex + 1} sur {totalCount}
+              Photo {currentIndex + 1} sur {totalCount}
             </span>
           </div>
 
           <div className="flex items-center gap-2">
-            <div role="group" aria-label="Passer d’un tirage à l’autre" className="segmented grid-cols-2">
+            <div role="group" aria-label="Navigation entre les photos" className="segmented grid-cols-2">
               <button
                 type="button"
                 disabled={currentIndex === 0}
                 onClick={() => onNavigate(currentIndex - 1)}
-                aria-label="Tirage précédent"
-                title="Tirage précédent (←)"
+                aria-label="Photo précédente"
+                title="Photo précédente (←)"
                 className="btn-icon size-9 hover:bg-desk"
               >
                 <ChevronLeft className="size-4" aria-hidden="true" />
@@ -440,8 +440,8 @@ export const ReframeModal: React.FC<ReframeModalProps> = ({
                 type="button"
                 disabled={currentIndex === totalCount - 1}
                 onClick={() => onNavigate(currentIndex + 1)}
-                aria-label="Tirage suivant"
-                title="Tirage suivant (→)"
+                aria-label="Photo suivante"
+                title="Photo suivante (→)"
                 className="btn-icon size-9 hover:bg-desk"
               >
                 <ChevronRight className="size-4" aria-hidden="true" />
@@ -451,7 +451,7 @@ export const ReframeModal: React.FC<ReframeModalProps> = ({
               id="close-reframe-modal-btn"
               type="button"
               onClick={onClose}
-              aria-label="Fermer et revenir à la planche contact"
+              aria-label="Fermer et revenir au lot"
               title="Fermer (Échap)"
               className="btn-icon size-11"
             >
@@ -609,9 +609,9 @@ export const ReframeModal: React.FC<ReframeModalProps> = ({
               <button
                 type="button"
                 onClick={() => setShowGrid(!showGrid)}
-                aria-label="Grille de composition"
+                aria-label="Grille des tiers"
                 aria-pressed={showGrid}
-                title="Grille de composition"
+                title="Grille des tiers"
                 className={toolButton(showGrid)}
               >
                 <Grid className="size-4" aria-hidden="true" />
@@ -619,7 +619,7 @@ export const ReframeModal: React.FC<ReframeModalProps> = ({
               <button
                 type="button"
                 onClick={handleRotate}
-                aria-label="Pivoter de 90° vers la droite"
+                aria-label="Rotation horaire de 90°"
                 title="Pivoter de 90°"
                 className={toolButton()}
               >
@@ -628,9 +628,9 @@ export const ReframeModal: React.FC<ReframeModalProps> = ({
               <button
                 type="button"
                 onClick={handleFlipH}
-                aria-label="Miroir horizontal"
+                aria-label="Symétrie horizontale"
                 aria-pressed={item.reframe.flipH}
-                title="Miroir horizontal"
+                title="Symétrie horizontale"
                 className={toolButton(item.reframe.flipH)}
               >
                 <FlipHorizontal className="size-4" aria-hidden="true" />
@@ -638,9 +638,9 @@ export const ReframeModal: React.FC<ReframeModalProps> = ({
               <button
                 type="button"
                 onClick={handleFlipV}
-                aria-label="Miroir vertical"
+                aria-label="Symétrie verticale"
                 aria-pressed={item.reframe.flipV}
-                title="Miroir vertical"
+                title="Symétrie verticale"
                 className={toolButton(item.reframe.flipV)}
               >
                 <FlipVertical className="size-4" aria-hidden="true" />
@@ -658,7 +658,7 @@ export const ReframeModal: React.FC<ReframeModalProps> = ({
             </div>
 
             <p className="archival m-0 text-center">
-              Glissez le cadre pour le déplacer · tirez un coin pour le redimensionner · ← → pour changer de tirage
+              Déplacez le cadre à la souris · tirez un coin pour le redimensionner · ← → pour changer de photo
             </p>
           </div>
 
@@ -671,11 +671,11 @@ export const ReframeModal: React.FC<ReframeModalProps> = ({
                   className="relative overflow-hidden"
                   style={{ width: `${proofWidth}px`, aspectRatio: `${cropAspect}` }}
                 >
-                  <CroppedImage item={item} cropBox={activeCropBox} alt="Épreuve recadrée" />
+                  <CroppedImage item={item} cropBox={activeCropBox} alt="Aperçu recadré" />
                 </div>
               </div>
               <div className="min-w-0 flex flex-col gap-1.5">
-                <span className="label-caps">Épreuve</span>
+                <span className="label-caps">Aperçu</span>
                 <div className="flex flex-col">
                   <span className="archival leading-[18px]">
                     Origine {item.originalWidth} × {item.originalHeight} px
@@ -689,7 +689,7 @@ export const ReframeModal: React.FC<ReframeModalProps> = ({
                     isNative ? 'bg-sage-soft text-sage-ink' : 'bg-well text-ink-muted'
                   }`}
                 >
-                  {isNative ? 'Pixels natifs' : 'Redimensionné à l’export'}
+                  {isNative ? 'Définition native' : 'Redimensionné à l’export'}
                 </span>
               </div>
             </div>
@@ -771,7 +771,7 @@ export const ReframeModal: React.FC<ReframeModalProps> = ({
             {/* Stock */}
             <div className="flex flex-col gap-2.5">
               <span id="modal-stock-label" className="label-field">
-                Format
+                Ratio
               </span>
               <div role="radiogroup" aria-labelledby="modal-stock-label" className="flex flex-wrap gap-1.5">
                 {COMMON_ASPECT_RATIOS.map((ratio) => {
@@ -800,10 +800,10 @@ export const ReframeModal: React.FC<ReframeModalProps> = ({
               >
                 <div className="flex items-center justify-between">
                   <span className="text-[13px] font-semibold flex items-center gap-1.5">
-                    Proportion personnalisée
+                    Ratio personnalisé
                     {isCustomRatio && <Check className="size-3.5 text-stamp" aria-hidden="true" />}
                   </span>
-                  <span className="archival">N’importe quel L : H</span>
+                  <span className="archival">Format libre L : H</span>
                 </div>
                 <div className="flex items-end gap-2">
                   <label className="flex-1 min-w-0 flex flex-col gap-1 label-field">
@@ -850,7 +850,7 @@ export const ReframeModal: React.FC<ReframeModalProps> = ({
             {/* Quick position */}
             <div className="flex flex-col gap-2.5">
               <span id="quick-position-label" className="label-field">
-                Position rapide
+                Alignement rapide
               </span>
               <div role="group" aria-labelledby="quick-position-label" className="segmented grid-cols-5">
                 {(
@@ -877,16 +877,16 @@ export const ReframeModal: React.FC<ReframeModalProps> = ({
             {/* Format and quality */}
             <div className="flex flex-col gap-2.5">
               <label className="label-field flex flex-col gap-1.5">
-                Format de sortie
+                Format d’export
                 <select
                   value={item.outputFormat}
                   onChange={(e) => handleFormatSelect(e.target.value as OutputFormat)}
                   className="field h-11 tracking-normal"
                 >
                   <option value="original">Conserver l’original</option>
-                  <option value="jpeg">JPEG — universel</option>
+                  <option value="jpeg">JPEG — standard</option>
                   <option value="png">PNG — sans perte</option>
-                  <option value="webp">WebP — fichiers légers</option>
+                  <option value="webp">WebP — format léger</option>
                 </select>
               </label>
               {!exportsAsPng && (
@@ -918,11 +918,11 @@ export const ReframeModal: React.FC<ReframeModalProps> = ({
             <div className="mt-auto border-t border-fiber pt-[18px] flex flex-col gap-2.5">
               <button type="button" onClick={onClose} className="btn-stamp min-h-12 text-[15px]">
                 <Check className="size-[17px]" aria-hidden="true" />
-                Terminé — retour à la planche
+                Valider et revenir au lot
               </button>
               <button type="button" onClick={() => downloadSingleImage(item)} className="btn-quiet">
                 <Download className="size-4" aria-hidden="true" />
-                Télécharger cette épreuve
+                Télécharger cette photo
               </button>
             </div>
           </div>

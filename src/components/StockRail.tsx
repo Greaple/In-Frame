@@ -39,12 +39,12 @@ export const StockRail: React.FC<StockRailProps> = ({ aspectRatioId, onRatioChan
       className="sheet flex-[1_1_240px] min-w-0 p-5 flex flex-col gap-4"
     >
       <div className="flex flex-col gap-1">
-        <span className="label-caps">Format</span>
+        <span className="label-caps">Cadrage</span>
         <h2 id="stock-heading" className="m-0 font-serif text-xl leading-7 font-medium">
           Proportions
         </h2>
         <p className="m-0 text-[13px] leading-[19px] text-ink-muted">
-          Votre choix recadre tous les tirages de la table. Chacun garde son propre cadrage.
+          Applique ce ratio à tout le lot. Vous pourrez ensuite ajuster chaque photo séparément.
         </p>
       </div>
 
@@ -73,7 +73,7 @@ export const StockRail: React.FC<StockRailProps> = ({ aspectRatioId, onRatioChan
 
       <div className="border-t border-fiber pt-4 flex flex-col gap-2.5">
         <div className="flex items-center justify-between">
-          <span className="label-caps">Format personnalisé</span>
+          <span className="label-caps">Ratio personnalisé</span>
           {parsedCustom && (
             <span className="chip chip-on min-h-6 px-2.5 text-[11px]">
               {parsedCustom.width}:{parsedCustom.height} actif
@@ -123,7 +123,7 @@ export const StockRail: React.FC<StockRailProps> = ({ aspectRatioId, onRatioChan
           onClick={() => applyCustom(customW, customH)}
           className="btn-quiet"
         >
-          Appliquer {customW || '?'} : {customH || '?'} à tous
+          Appliquer {customW || '?'} : {customH || '?'} au lot
         </button>
       </div>
     </aside>

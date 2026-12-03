@@ -21,27 +21,27 @@ import {
 const FEATURES = [
   {
     icon: Layers,
-    title: 'Formats',
+    title: 'Ratios',
     emphasis: 'courants',
     rest: '',
-    body: 'Carré, portrait, story, panoramique ou argentique 24 × 36 — choisi une fois pour le lot, puis ajusté tirage par tirage.',
-    note: '10 formats · ou n’importe quel L : H',
+    body: 'Carré, portrait, story, 16:9 ou format 24 × 36 : choisissez un ratio pour tout le lot, puis ajustez chaque photo séparément.',
+    note: '10 préréglages · ou ratio libre L : H',
   },
   {
     icon: Aperture,
-    title: 'Résolution',
+    title: 'Définition',
     emphasis: 'native',
     rest: '',
-    body: 'Chaque recadrage est découpé dans les pixels d’origine, avec un lissage de haute qualité. Rien n’est réduit sauf si vous le demandez.',
-    note: 'Pixels d’origine · ce que vous cadrez est ce que vous obtenez',
+    body: 'Chaque recadrage est calculé directement à partir des pixels d’origine, avec un rééchantillonnage soigné et sans réduction imposée.',
+    note: 'Pleine définition · fidèle à votre cadrage',
   },
   {
     icon: Archive,
-    title: 'Relié en',
+    title: 'Exporté en',
     emphasis: 'un seul ZIP',
     rest: '',
-    body: 'Convertissez en JPEG, PNG ou WebP à la qualité de votre choix, puis emportez tout le lot dans une seule archive.',
-    note: 'JPEG · PNG · WebP · un seul téléchargement',
+    body: 'Convertissez vos photos en JPEG, PNG ou WebP à la qualité souhaitée, puis récupérez tout le lot dans une seule archive.',
+    note: 'JPEG · PNG · WebP · téléchargement groupé',
   },
 ];
 
@@ -259,8 +259,7 @@ export default function App() {
   };
 
   const originalsSize = formatBytes(images.reduce((sum, img) => sum + img.originalSize, 0));
-  const printCount = `${images.length} ${images.length === 1 ? 'tirage' : 'tirages'}`;
-  const proofCount = `${images.length} ${images.length === 1 ? 'épreuve' : 'épreuves'}`;
+  const photoCount = `${images.length} ${images.length === 1 ? 'photo' : 'photos'}`;
 
   return (
     <div className="min-h-screen bg-desk text-ink flex flex-col">
@@ -291,8 +290,8 @@ export default function App() {
               </span>
               <span className="archival">
                 {images.length > 0
-                  ? `${printCount} sur la table`
-                  : 'Un petit atelier de recadrage par lots'}
+                  ? `${images.length} ${images.length === 1 ? 'photo chargée' : 'photos chargées'}`
+                  : 'Recadrage et export photo par lots'}
               </span>
             </div>
           </div>
@@ -305,7 +304,7 @@ export default function App() {
                 className="btn-quiet"
               >
                 <Plus className="size-4" aria-hidden="true" />
-                Ajouter des tirages
+                Ajouter des photos
               </button>
               <button
                 id="clear-all-images-button"
@@ -313,7 +312,7 @@ export default function App() {
                 onClick={handleClearAll}
                 className="btn-ghost"
               >
-                Vider la table
+                Tout effacer
               </button>
               <button
                 id="header-download-zip-btn"
@@ -323,13 +322,13 @@ export default function App() {
                 className="btn-stamp"
               >
                 <Archive className="size-4" aria-hidden="true" />
-                Relier {proofCount} en ZIP
+                Exporter {photoCount} en ZIP
               </button>
             </nav>
           ) : (
             <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-sage-soft text-sage-ink text-xs leading-4 font-semibold">
               <Lock className="size-3.5" aria-hidden="true" />
-              Tout reste dans votre navigateur
+              Traitement local dans votre navigateur
             </span>
           )}
         </div>
@@ -341,18 +340,17 @@ export default function App() {
             <div className="flex-[1_1_420px] min-w-0 flex flex-col gap-5">
               <span className="label-caps text-sienna">Recadrage par lots · JPEG · PNG · WebP</span>
               <h1 className="m-0 max-w-[560px] font-serif font-normal text-[34px] leading-[42px] tracking-[-0.015em] md:text-5xl md:leading-[56px] md:tracking-[-0.02em]">
-                Recadrez et convertissez <em className="text-stamp">tout un lot</em> — en pleine
-                résolution.
+                Recadrez et convertissez <em className="text-stamp">tout un lot</em>, en pleine
+                définition.
               </h1>
               <p className="m-0 max-w-[520px] text-base leading-[26px] text-ink-muted">
-                Étalez vos photos comme sur une planche contact, choisissez un format une seule fois,
-                puis ajustez chaque tirage à la main. Chaque recadrage est découpé dans les pixels
-                d’origine et relié dans un seul ZIP.
+                Importez vos photos, choisissez un ratio commun pour tout le lot, puis ajustez
+                chaque cadrage au pixel près. Export direct dans une seule archive ZIP.
               </p>
               <div className="archival flex flex-wrap gap-x-5 gap-y-2">
-                <span>1:1 · 4:5 · 9:16 · 16:9 · 3:2 · personnalisé</span>
-                <span>Rotation et miroir</span>
-                <span>Qualité de 50 à 100</span>
+                <span>1:1 · 4:5 · 9:16 · 16:9 · 3:2 · ratio libre</span>
+                <span>Rotation et symétrie</span>
+                <span>Qualité de 50 à 100 %</span>
               </div>
             </div>
             <div className="flex-[1_1_520px] min-w-0">
@@ -363,7 +361,7 @@ export default function App() {
           </section>
 
           <section
-            aria-label="Ce que fait In-Frame"
+            aria-label="Fonctionnalités d’In-Frame"
             className="grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-5"
           >
             {FEATURES.map(({ icon: Icon, title, emphasis, rest, body, note }) => (
@@ -396,10 +394,10 @@ export default function App() {
                 id="sheet-heading"
                 className="m-0 font-serif font-normal text-[28px] leading-9 tracking-[-0.01em] md:text-4xl md:leading-[44px] md:tracking-[-0.015em]"
               >
-                La planche contact
+                Vos photos
               </h1>
               <span className="archival">
-                {printCount} · {originalsSize} d’originaux
+                {photoCount} · {originalsSize} au total
               </span>
             </div>
 

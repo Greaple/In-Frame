@@ -1,6 +1,6 @@
 {
   "name": "In-Frame",
-  "description": "Recadrez, redimensionnez et convertissez vos images par lots, aux formats courants, en pleine résolution, avec téléchargement en archive ZIP.",
+  "description": "Recadrez, redimensionnez et convertissez vos photos par lots, aux formats courants et en pleine définition, puis exportez-les dans une archive ZIP.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }
