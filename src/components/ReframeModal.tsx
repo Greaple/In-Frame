@@ -8,7 +8,7 @@ import {
   FlipHorizontal,
   FlipVertical,
   Grid,
-  RotateCcw,
+  Undo2,
   RotateCw,
   X,
 } from 'lucide-react';
@@ -668,6 +668,7 @@ export const ReframeModal: React.FC<ReframeModalProps> = ({
               >
                 <FlipVertical className="size-4" aria-hidden="true" />
               </button>
+              <span aria-hidden="true" className="w-px h-6 bg-fiber" />
               <button
                 type="button"
                 onClick={handleResetReframe}
@@ -675,7 +676,7 @@ export const ReframeModal: React.FC<ReframeModalProps> = ({
                 title="Réinitialiser le cadrage et l’orientation"
                 className={`${toolButton()} text-ink-muted`}
               >
-                <RotateCcw className="size-4" aria-hidden="true" />
+                <Undo2 className="size-4" aria-hidden="true" />
               </button>
             </div>
 
